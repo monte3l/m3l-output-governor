@@ -32,7 +32,11 @@ confirmed.** The user can override any recommendation.
 ```bash
 git rev-parse --abbrev-ref HEAD      # branch name; "HEAD" means detached
 git status --porcelain               # is the tree already dirty?
+node --version                       # compare the major with .node-version
 ```
+
+- If the Node major differs from `.node-version` (24), say so before any
+  test run: the unit tests and the coverage gate assume that major.
 
 - A detached HEAD on the `main` commit counts as `main`.
 - **Re-run this after any conversational gap**; the branch is not a stable
