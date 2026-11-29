@@ -19,7 +19,7 @@ paths:
 | `.claude/hooks/inject-decision-gate.mjs` | Reminds about branch and PR before change work. Advisory, never blocks |
 | `.claude/hooks/write-compact-handoff.mjs`, `reinject-compact-handoff.mjs` | Carry a work summary across a compaction through `tmp/` (gitignored) |
 | `.claude/hooks/statusline.mjs`, `statusline-layout.mjs` | The five-row status line. `env.GROUNDWORK_STATUSLINE_THEME` in `.claude/settings.json` selects the m3l-design truecolor palette |
-| `.claude/skills/subagent-rows/` | The `subagent-rows` mod (a project-local plugin, `subagent-rows@skills-dir`) that draws the agent panel rows. It replaces the deprecated `subagentStatusLine` key and needs Claude Code v2.1.326+ and a trusted folder |
+| `.claude/skills/subagent-rows/` | The `subagent-rows` mod (a project-local plugin, `subagent-rows@skills-dir`) that draws the agent panel rows. It replaces the deprecated `subagentStatusLine` key and needs Claude Code v2.1.326+ and a trusted folder. Set `subagent-rows@skills-dir` to `false` under `enabledPlugins` in `.claude/settings.local.json` to turn it off |
 | `.claude/agents/Explore.md`, `code-reviewer.md`, `silent-failure-hunter.md` | Read-only search, diff review and error-handling audit, written against the invariants in `.claude/CLAUDE.md` |
 | `.claude/rules/tests.md`, `.claude/rules/refactoring.md` | Load when editing `tests/**` and `scripts/**`, `evals/**` |
 | `.claude/rules/harness.md` | This file. Loads when anything under `.claude/` is read or edited |
