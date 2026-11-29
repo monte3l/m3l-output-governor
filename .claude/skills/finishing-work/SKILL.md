@@ -9,6 +9,7 @@ description: >-
   linger -- even when it sounds like a one-line git command, because deleting
   a branch that never merged loses work and this skill checks first. GitHub
   stance: gh CLI.
+allowed-tools: Bash(git status --porcelain) Bash(git worktree list --porcelain) Bash(gh pr view *)
 ---
 
 # finishing-work
@@ -71,6 +72,7 @@ to delete a checked-out branch). Confirm with the user before `remove` or
 
 ```bash
 git -C <worktree-path> status --porcelain   # must be empty
+git worktree unlock <worktree-path>         # only if locked, after confirming
 git worktree remove <worktree-path>         # confirm first
 git worktree prune
 ```
