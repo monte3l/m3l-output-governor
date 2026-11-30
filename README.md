@@ -189,9 +189,12 @@ effort.
   yourself instead. `strictPluginOnlyCustomization` locked to hooks and
   `allowManagedHooksOnly` did not affect it. Each policy was tried once, on
   Haiku 5.5 (see [`UNVERIFIED.md`](UNVERIFIED.md)).
-- **Node 24 or newer**, to run `scripts/measure.mjs` and the evals outside the
-  skill. `.node-version` is the authority. The plugin has no `package.json` and
-  no runtime dependency.
+- **Node 22 or newer**, to run `scripts/measure.mjs` and the evals outside the
+  skill. `.node-version` (26) is the authority, and CI also runs the tests on
+  Node 24 and 22. The plugin has no `package.json` and no runtime dependency.
+  Working on this repository with Claude Code needs a recent Node: the tests of
+  the repository's own hooks (recursive glob expansion) pass on 22.23.5 and 26
+  but fail on 22.13.0 and 22.18.0.
 
 ## Working on this repo
 

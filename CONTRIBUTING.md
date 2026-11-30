@@ -39,8 +39,8 @@ Report a suspected security vulnerability privately. See
 
 ## Building and testing
 
-There is nothing to build: the plugin is the committed source, run by Node 24 or
-newer (`.node-version` is the authority). It has no runtime dependency, so
+There is nothing to build: the plugin is the committed source, run by Node 22 or
+newer (`.node-version`, 26, is the authority). It has no runtime dependency, so
 there is no library or SDK to install. To work on it, clone the repository and
 run the commands in the
 [README](README.md#working-on-this-repo).
