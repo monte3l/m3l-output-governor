@@ -240,7 +240,7 @@
   "updateable_reused_components_status": "Met",
   "updateable_reused_components_justification": "The only reused components are the pinned CI tools and GitHub Actions. Lockfiles and commit SHAs pin them, and Dependabot proposes bumps.",
   "interfaces_current_status": "Met",
-  "interfaces_current_justification": "The script uses Node built-ins only, and CI runs the version in .node-version (Node 24).",
+  "interfaces_current_justification": "The script uses Node built-ins only, and CI runs the version in .node-version (Node 26) and the tests on Node 24 and 22.",
   "automated_integration_testing_status": "Met",
   "automated_integration_testing_justification": "https://github.com/monte3l/m3l-output-governor/blob/main/.github/workflows/verify.yml runs the whole test suite on every push and pull request and reports one aggregated verify status.",
   "regression_tests_added50_status": "Met",
