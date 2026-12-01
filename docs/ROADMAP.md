@@ -44,9 +44,10 @@ and the date it was last looked at. Three are open:
 - **Whether a custom output style could beat Concise** (item 1). The case is
   weak, because Concise already cut long answers by 16 to 42% and left short ones
   unchanged. It goes ahead only if a measurement shows at least a 10% gain over
-  Concise.
-- **Running the skill in an interactive session** (item 3).
-- **What `claude plugin eval` can cover** (item 5).
+  Concise. (checked: 2026-10-20)
+- **Running the skill in an interactive session** (item 3, tracked in
+  [#85](https://github.com/monte3l/m3l-output-governor/issues/85)). (checked: 2026-10-20)
+- **What `claude plugin eval` can cover** (item 5). (checked: 2026-10-20)
 
 ## What this project will not do
 
