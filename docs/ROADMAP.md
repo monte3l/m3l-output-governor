@@ -8,7 +8,8 @@ What this project intends to do, and not do, over roughly the next year. It
 lists what is still ahead. What has shipped is in the git history and the
 GitHub releases, and what has been confirmed by a live check is in
 [`UNVERIFIED.md`](../UNVERIFIED.md). Work that can be closed is a GitHub issue,
-linked from here. What stays true until something changes is written here, so it
+linked from here. Work the maintainers track in their private tracker names its
+item as `tracker: KEY-12` instead. What stays true until something changes is written here, so it
 survives outside any one tool. The rule for which goes where is the org's
 [tracking policy](https://github.com/monte3l/.github/blob/main/blueprint/tracking.md).
 
@@ -46,7 +47,7 @@ and the date it was last looked at. Three are open:
   unchanged. It goes ahead only if a measurement shows at least a 10% gain over
   Concise. (checked: 2026-10-20)
 - **Running the skill in an interactive session** (item 3, tracked in
-  [#85](https://github.com/monte3l/m3l-output-governor/issues/85)). (checked: 2026-10-20)
+  [#85](https://github.com/monte3l/m3l-output-governor/issues/85); tracker: M3L-25). (checked: 2026-10-20)
 - **What `claude plugin eval` can cover** (item 5). (checked: 2026-10-20)
 
 ## What this project will not do
