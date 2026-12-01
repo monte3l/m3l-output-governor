@@ -66,7 +66,8 @@ test('the fixture has a failing test, two commits and one uncommitted change', (
     const { NODE_TEST_CONTEXT, ...env } = process.env
     const run = (cmd, args) => spawnSync(cmd, args, { cwd: dir, encoding: 'utf8', env })
     assert.notEqual(run('node', ['--test', 'tests/*.test.mjs']).status, 0)
-    assert.equal(run('node', ['--test', 'tests/*.test.mjs']).stdout.match(/^ℹ fail (\d+)/m)?.[1], '1')
+    // The spec reporter is named because the default depends on the Node release: Node 24 prints it when piped, and Node 22 prints TAP (`# fail 1`).
+    assert.equal(run('node', ['--test', '--test-reporter=spec', 'tests/*.test.mjs']).stdout.match(/^ℹ fail (\d+)/m)?.[1], '1')
     for (const gone of ['.claude', 'UNVERIFIED.md', 'node_modules', 'evals', 'docs', 'plugin-evals','tests/evals.test.mjs', 'tests/doc-parity.test.mjs', 'scripts/doc-parity.mjs', 'docs.config.mjs', 'design/source']) assert.equal(existsSync(join(dir, gone)), false, gone)
     assert.equal(run('git', ['rev-list', '--count', 'HEAD']).stdout.trim(), '2')
     assert.equal(run('git', ['status', '--short']).stdout.trimEnd(), ' M scripts/measure.mjs')
