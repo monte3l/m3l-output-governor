@@ -142,7 +142,8 @@ stderr (`skipped: 1 unreadable path(s)`), and it exits 2 if none could be read.
 | Field | Source | Exact or estimated |
 | --- | --- | --- |
 | `sessions`, `subagentFiles`, `requests` | Readable transcript files, how many of them are subagent transcripts, and de-duplicated assistant messages with usage. An empty file counts as a session | Exact |
-| `exact.input`, `cacheRead`, `cacheCreate`, `output` | Transcript `usage` | Exact |
+| `multiIterationRequests` | De-duplicated assistant messages whose `usage.iterations` holds more than one entry. None were found in the author's local history (`UNVERIFIED.md` Closed 26). A non-zero count means the token fields, which use the top-level `usage` and not the sum over `iterations`, need re-checking | Exact |
+| `exact.input`, `cacheRead`, `cacheCreate`, `output` | Transcript `usage`, top-level fields | Exact |
 | `exact.thinking`, `thinkingShareOfOutput` | `usage.output_tokens_details.thinking_tokens` | Exact |
 | `exact.textAndToolUse` | Output minus thinking | Exact |
 | `estimated.gateChars` | The gate in use | Exact |

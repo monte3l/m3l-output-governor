@@ -43,6 +43,24 @@ test('counts a duplicated assistant message id once', () => {
   assert.equal(m.exact.output, 100)
 })
 
+test('totals use top-level usage, and requests with more than one iteration are only counted', () => {
+  const entry = output => ({ type: 'message', input_tokens: 1, output_tokens: output })
+  const one = { ...usage(10, 0), iterations: [entry(10)] }
+  const empty = { ...usage(5, 0), iterations: [] }
+  const multi = { ...usage(100, 0), iterations: [entry(30), entry(30)] }
+  const file = transcript([
+    assistant('a', one, []),
+    assistant('b', empty, []),
+    assistant('c', multi, []),
+    assistant('c', multi, []),
+  ])
+  const m = measure([file])
+  assert.equal(m.requests, 3)
+  assert.equal(m.multiIterationRequests, 1)
+  assert.equal(m.exact.output, 115)
+  assert.equal(measure([transcript([assistant('d', usage(1, 0), [])])]).multiIterationRequests, 0)
+})
+
 test('only Bash results at or over the gate are counted, and re-reads follow the result', () => {
   const file = transcript([
     assistant('a', usage(1, 0), [{ type: 'tool_use', id: 't1', name: 'Bash' }, { type: 'tool_use', id: 't2', name: 'Read' }]),

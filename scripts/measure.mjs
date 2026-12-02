@@ -71,7 +71,7 @@ export const expandPaths = args =>
 /** Totals over the given transcripts. Exact: usage fields. Estimated: anything derived from characters. */
 export const measure = (files, { gateChars = DEFAULT_GATE_CHARS } = {}) => {
   const t = {
-    sessions: 0, subagentFiles: 0, requests: 0, input: 0, cacheRead: 0, cacheCreate: 0, output: 0, thinking: 0,
+    sessions: 0, subagentFiles: 0, requests: 0, multiIteration: 0, input: 0, cacheRead: 0, cacheCreate: 0, output: 0, thinking: 0,
     resultChars: {}, bashCount: 0, bashMaxChars: 0, bashReread: 0,
     gateCount: 0, gateChars: 0, gateReread: 0, allReread: 0,
   }
@@ -94,6 +94,8 @@ export const measure = (files, { gateChars = DEFAULT_GATE_CHARS } = {}) => {
           const u = o.message.usage
           t.requests++
           req++
+          // Token fields below use the top-level usage. A request with several iterations is only counted, not summed.
+          if (Array.isArray(u.iterations) && u.iterations.length > 1) t.multiIteration++
           t.input += u.input_tokens ?? 0
           t.cacheRead += u.cache_read_input_tokens ?? 0
           t.cacheCreate += u.cache_creation_input_tokens ?? 0
@@ -138,6 +140,7 @@ export const measure = (files, { gateChars = DEFAULT_GATE_CHARS } = {}) => {
     sessions: t.sessions,
     subagentFiles: t.subagentFiles,
     requests: t.requests,
+    multiIterationRequests: t.multiIteration,
     exact: {
       input: t.input, cacheRead: t.cacheRead, cacheCreate: t.cacheCreate,
       output: t.output, thinking: t.thinking, textAndToolUse: t.output - t.thinking,
