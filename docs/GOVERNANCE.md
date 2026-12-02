@@ -10,6 +10,11 @@ The model is a single maintainer with final say, sometimes called a BDFL
 also gives an honest account of the three OpenSSF Gold criteria that one active
 maintainer cannot meet.
 
+This file adds to the
+[organization's governance](https://github.com/monte3l/.github/blob/main/GOVERNANCE.md),
+which also covers emergency changes, what happens when someone leaves and where
+to take a concern. It may tighten those rules but never loosens them.
+
 ## Decision-making
 
 - **Day-to-day changes** (fixes, docs, dependency bumps) are proposed as a pull
@@ -31,7 +36,7 @@ maintainer cannot meet.
 | --- | --- | --- |
 | **Maintainer** | [Enrico Lionello](https://github.com/enri3l), `monte3l` organization owner | Reviews and merges pull requests, triages issues, decides on design and releases, holds the GPG signing key |
 | **Second owner and reviewer** | [giulmonte](https://github.com/giulmonte), `monte3l` organization owner | Code owner: approves the maintainer's pull requests, since the ruleset needs an approval from someone other than the author |
-| **Security contact** | The maintainer | Receives reports through [private vulnerability reporting](../SECURITY.md#reporting-a-vulnerability) and follows its response process |
+| **Security contact** | Both owners | Receives reports through [private vulnerability reporting](../SECURITY.md#reporting-a-vulnerability) and follows its response process |
 | **Contributor** | Anyone who opens an issue. Pull requests are limited to collaborators, see [Contributing](../CONTRIBUTING.md#pull-requests) | Follows [`CONTRIBUTING.md`](../CONTRIBUTING.md). Has no merge or release authority |
 
 The two organization owners are the only people with access to sensitive
