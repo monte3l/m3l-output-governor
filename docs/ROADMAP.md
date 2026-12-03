@@ -34,8 +34,10 @@ Nothing is planned. The next change is whatever the 1.x series needs.
   [Governance](GOVERNANCE.md#bus-factor). Growing the bus factor past 1 needs a
   second maintainer who takes on release and security-response duties, and
   contributors from outside the organization. There is no committed timeline.
+  (tracker: M3L-86)
 - **Only `claude -p` has run the skill.** The same skill file is used
   interactively, so the risk is low, but it is not checked. See item 3 below.
+  (tracker: M3L-25)
 
 ## Unverified
 
