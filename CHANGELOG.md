@@ -2,6 +2,20 @@
 
 Releases are tagged `m3l-output-governor--vX.Y.Z`. The release workflow writes each new section from the Conventional Commits since the last release. See "Releasing" in CONTRIBUTING.md.
 
+## [1.1.0](https://github.com/monte3l/m3l-output-governor/compare/m3l-output-governor--v1.0.2...m3l-output-governor--v1.1.0) (2026-12-03)
+
+
+### Features
+
+* **measure:** flag requests with more than one usage iteration ([6eba8b5](https://github.com/monte3l/m3l-output-governor/commit/6eba8b5e976077e1ab85be11044df6093fe99417))
+* **measure:** flag requests with more than one usage iteration ([aa84866](https://github.com/monte3l/m3l-output-governor/commit/aa84866b9001c8c95406e736b1ca9db3e2e89428))
+
+
+### Bug Fixes
+
+* **deps:** override ws to 8.23.0 or later in the deploy tools ([cf6052b](https://github.com/monte3l/m3l-output-governor/commit/cf6052ba9c0878377bcba9381cd847fa4f144dd0))
+* **deps:** override ws to 8.23.0 or later in the deploy tools ([d735f16](https://github.com/monte3l/m3l-output-governor/commit/d735f16d58abb0a008f893cf9aaf54d16c89e902))
+
 ## [1.0.2](https://github.com/monte3l/m3l-output-governor/compare/m3l-output-governor--v1.0.1...m3l-output-governor--v1.0.2) (2026-11-23)
 
 
