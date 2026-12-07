@@ -129,8 +129,9 @@ the starter and let the template sync refresh them.
 Git workflow, enforced by the hooks above and by the `main` ruleset:
 
 - **Every change goes through a PR**, from a `feat/`, `fix/`, `ci/`, `chore/` or `docs/`
-  branch. `main` rejects direct pushes, needs a code-owner approval from someone other
-  than the author, and is merged with a merge commit, never squashed.
+  branch. `main` rejects direct pushes and needs one approval. A pull request lands
+  through the merge queue, which squashes it, so its title becomes the commit
+  release-please reads.
 - **Commit with `git commit -s`** (the `dco` lane of `verify.yml` needs a `Signed-off-by`)
   and with a signature (the ruleset rejects unsigned commits). Conventional Commits, a
   lowercase imperative subject, a prose body. `commit-lint.yml` checks the PR title and
