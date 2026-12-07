@@ -29,7 +29,7 @@ Scripts are plain Node `.mjs`. The README is the user-facing spec.
 
 | Command | What it does |
 | --- | --- |
-| `node --test "tests/*.test.mjs"` | Runs the unit tests. Pass a file path to run one. A bare `tests/` directory does not work on Node 24 |
+| `node --test "tests/*.test.mjs"` | Runs the unit tests. Pass a file path to run one |
 | `node --test --experimental-test-coverage --test-coverage-include="scripts/**" --test-coverage-include="evals/**" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 "tests/*.test.mjs"` | The unit tests with the 80% coverage gate that `verify.yml` enforces (OpenSSF Silver). It measures about 90% lines today. CI also runs `editorconfig-checker -disable-indent-size` over tracked files, skipping `design/source/`, `design/tokens.css`, `design/SHA256SUMS`, `LICENSES/`, `*.jsonl` and lockfiles |
 | `claude plugin validate --strict .` | Checks the plugin manifest. CI runs the Claude Code version pinned in `tools/ci/` (`npm ci --prefix tools/ci`, then put its `node_modules/.bin` first on `PATH`) |
 | `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor` | The org's plugin metadata check, which `verify.yml` runs in the `plugin` lane: `description` in `.claude-plugin/plugin.json` equals the GitHub repository description, and `keywords`, if set, equal its topics. Needs `gh` signed in. It compares with the live repository, so change the GitHub setting first (`gh repo edit`), then the manifest. It lives in `tools/ci/`, not `bin/`, because a plugin's top-level `bin/` goes on the `PATH` of every user's Bash tool |
@@ -144,7 +144,7 @@ Git workflow, enforced by the hooks above and by the `main` ruleset:
 - **Never write CommonJS, a secret or an `.env` file**; the hooks refuse them, from the
   Write and Edit tools and from Bash.
 - **The guards are a safety net, not a sandbox.** The read-only guard covers only the three
-  agents above; the main session, `general-purpose` and plugin agents are not checked.
+  read-only agents (`Explore`, `code-reviewer`, `silent-failure-hunter`); the main session, `general-purpose` and plugin agents are not checked.
   Claude Code's own sandbox is the OS-level control for shell commands
   (https://code.claude.com/docs/en/sandboxing); it is not enabled here.
 
