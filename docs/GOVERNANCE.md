@@ -97,7 +97,8 @@ the kit's contents, because the repository is public.
 Today the bus factor is **1**, stated plainly. The second owner reviews and
 approves every pull request and can run the repository settings, but is not an
 active co-maintainer who writes changes or drives a release end to end. Growing
-past 1 is on the [roadmap](ROADMAP.md).
+past 1 means the second owner doing both, which needs no new person. It is on
+the [roadmap](ROADMAP.md).
 
 ## Gold-level criteria this project does not meet
 
@@ -107,7 +108,7 @@ active maintainer. Each is recorded as **Unmet** in `.bestpractices.json`.
 | Criterion | Why it stays unmet |
 | --- | --- |
 | `bus_factor` | It needs two or more people able to run the project. Today there is one |
-| `contributors_unassociated` | It needs two significant contributors who are not affiliated with the same organization. Both people with access belong to `monte3l`, so it needs a contributor from outside it |
+| `contributors_unassociated` | It needs two significant contributors who are not affiliated with the same organization. Both people with access belong to `monte3l`, and the organization stays at its two members, so it is not expected to close |
 
 `two_person_review` is **Met**, counted by pull request. The `main` ruleset
 requires an approval from someone other than the author, with no bypass, and as
