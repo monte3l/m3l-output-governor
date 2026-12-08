@@ -31,9 +31,10 @@ Nothing is planned. The next change is whatever the 1.x series needs.
 ## Known limits
 
 - **One person authors and releases.** See
-  [Governance](GOVERNANCE.md#bus-factor). Growing the bus factor past 1 needs a
-  second maintainer who takes on release and security-response duties, and
-  contributors from outside the organization. There is no committed timeline.
+  [Governance](GOVERNANCE.md#bus-factor). Growing the bus factor past 1 needs
+  the second owner to take on release and security-response duties. The
+  organization stays at two members, so no outside contributor is planned.
+  There is no committed timeline.
   (tracker: M3L-86)
 - **Only `claude -p` has run the skill.** The same skill file is used
   interactively, so the risk is low, but it is not checked. See item 3 below.
