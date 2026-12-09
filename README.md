@@ -256,8 +256,9 @@ repeated calls, answer length, pass, error).
   the Gold criteria one maintainer cannot meet.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) -- what is planned and what is ruled out.
 - [`CHANGELOG.md`](CHANGELOG.md) -- what changed in each release.
-- [`.claude/CLAUDE.md`](.claude/CLAUDE.md) -- the architecture and constraints,
-  written for Claude Code agents.
+- [`.claude/CLAUDE.md`](.claude/CLAUDE.md) and
+  [`.claude/rules/scripts.md`](.claude/rules/scripts.md) -- the architecture and
+  constraints, written for Claude Code agents.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) -- how to report a bug, commit and open a
   pull request. The code of conduct and support are the
   [organization defaults](https://github.com/monte3l/.github).

@@ -17,7 +17,7 @@ judge whether it hides a real failure.
 
 Start by reading the diff (`git diff`, or `git diff --staged`) and the changed
 files. Focus exclusively on error-handling depth. Ground findings in
-`.claude/CLAUDE.md` and in what the code does today. Before citing an example,
+`.claude/CLAUDE.md`, `.claude/rules/scripts.md` and in what the code does today. Before citing an example,
 read the relevant part of `scripts/measure.mjs` and `evals/p4.mjs`.
 
 ## What this repo does today (so you can tell intentional from silent)

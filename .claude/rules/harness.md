@@ -24,6 +24,7 @@ paths:
 | `.claude/skills/subagent-rows/` | The `subagent-rows` mod (a project-local plugin, `subagent-rows@skills-dir`) that draws the agent panel rows. It replaces the deprecated `subagentStatusLine` key and needs Claude Code v2.1.326+ and a trusted folder. Set `subagent-rows@skills-dir` to `false` under `enabledPlugins` in `.claude/settings.local.json` to turn it off |
 | `.claude/agents/Explore.md`, `code-reviewer.md`, `silent-failure-hunter.md` | Read-only search, diff review and error-handling audit, written against the invariants in `.claude/CLAUDE.md` |
 | `.claude/rules/tests.md`, `.claude/rules/refactoring.md` | Load when editing `tests/**` and `scripts/**`, `evals/**` |
+| `.claude/rules/scripts.md` | The per-file architecture table and its constraints, moved from `.claude/CLAUDE.md`. Loads when editing `scripts/**`, `evals/**`, `tests/**`, `plugin-evals/**` or `skills/**` |
 | `.claude/rules/harness.md` | This file. Loads when anything under `.claude/` is read or edited |
 | `.claude/skills/writing-commits/`, `creating-prs/`, `starting-work/`, `finishing-work/`, `triaging-ci/` | The commit, PR, branch, close-out and CI-failure workflows, written for the Git workflow rules in `.claude/CLAUDE.md` |
 | `.claude/skills/reviewing-dependabot-prs/`, `triaging-scan-alerts/`, `watching-pr-checks/` | `gh`-driven GitHub workflows. All ask before they act |
