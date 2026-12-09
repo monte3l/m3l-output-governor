@@ -104,7 +104,7 @@ const run = (file, payload, cwd = CLAUDE) =>
   }).status;
 
 // A payload that is not a JSON object (an array is not one) cannot be judged. The org starters
-// (guard-secret-writes, guard-double-background, guard-git-push-signed) fail closed on it: `onFailure: "block"` covers
+// (guard-secret-writes, guard-double-background, guard-git-push-signed, guard-shell-portability) fail closed on it: `onFailure: "block"` covers
 // a crash, not a deliberate `exit 0`, and 0 means allow. An object whose fields are odd is
 // judged by the fields it has, so those payloads still exit 0 everywhere.
 const UNREADABLE = ["", "not json", "null", '"str"', "42", "true", "[]"];
@@ -113,7 +113,7 @@ const ODD_OBJECTS = [
   '{"tool_input":{"file_path":42,"command":7,"content":{},"new_string":[],"notebook_path":{}}}',
   '{"agent_type":42,"tool_input":{"command":{}}}', '{"cwd":42,"tool_input":{"command":"ls"}}',
 ];
-const FAIL_CLOSED = new Set(["guard-secret-writes.mjs", "guard-double-background.mjs", "guard-git-push-signed.mjs"]);
+const FAIL_CLOSED = new Set(["guard-secret-writes.mjs", "guard-double-background.mjs", "guard-git-push-signed.mjs", "guard-shell-portability.mjs"]);
 
 test("a guard does not crash on a malformed payload", () => {
   for (const file of GUARD_FILES) {
@@ -186,5 +186,16 @@ test("each guard answers a harmless call with 0 and still blocks what it exists 
     }
     // guard-git-push-signed only reads the command; a harmless one passes
     assert.equal(run("guard-git-push-signed.mjs", bash("git status"), repo), 0);
+    // guard-shell-portability reads SHELL, so its zsh rule is checked under a pinned SHELL
+    assert.ok(GUARD_FILES.includes("guard-shell-portability.mjs"), "guard-shell-portability.mjs is registered");
+    const zsh = (payload) =>
+      spawnSync("node", [join(CLAUDE, "hooks", "guard-shell-portability.mjs")], {
+        input: JSON.stringify(payload),
+        encoding: "utf8",
+        cwd: repo,
+        env: { ...process.env, SHELL: "/bin/zsh" },
+      }).status;
+    assert.equal(zsh(bash("git status")), 0, "guard-shell-portability.mjs on a harmless call");
+    assert.equal(zsh(bash("grep -r --include=*.mjs x .")), 2, "guard-shell-portability.mjs on a flag glob under zsh");
   });
 });
