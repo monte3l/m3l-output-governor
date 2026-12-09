@@ -32,7 +32,10 @@ function commands() {
   return found;
 }
 
-const hookFile = (command) => command.match(/\.claude\/hooks\/([\w.-]+\.mjs)/)?.[1];
+const hookFile = (command) => command.match(/\.claude\/hooks\/([\w.-]+\.(?:mjs|sh))/)?.[1];
+// A shell hook runs through bash, the way its settings entry does: the template sync writes it
+// without an executable bit. Every other hook runs through node.
+const runner = (file) => (file.endsWith(".sh") ? "bash" : "node");
 const guards = commands().filter((c) => c.event === "PreToolUse");
 
 test("every command in settings names a hook file that exists", () => {
@@ -40,13 +43,13 @@ test("every command in settings names a hook file that exists", () => {
   assert.ok(all.length >= 11, `expected at least 11 commands, found ${all.length}`);
   for (const c of all) {
     const file = hookFile(c.command);
-    assert.ok(file, `no .claude/hooks/*.mjs in: ${c.command}`);
+    assert.ok(file, `no .claude/hooks/*.mjs or *.sh in: ${c.command}`);
     assert.ok(existsSync(join(CLAUDE, "hooks", file)), `${file} is registered but missing`);
   }
 });
 
 test("every registered hook imports cleanly", async () => {
-  for (const file of new Set(commands().map((c) => hookFile(c.command)))) {
+  for (const file of new Set(commands().map((c) => hookFile(c.command)).filter((f) => f.endsWith(".mjs")))) {
     // An import that fails (a wrong path, a missing export) is what turns a guard into a lockout.
     await import(pathToFileURL(join(CLAUDE, "hooks", file)).href);
   }
@@ -56,10 +59,11 @@ test("no file in .claude/hooks is an orphan", () => {
   const registered = new Set(commands().map((c) => hookFile(c.command)));
   const imported = new Set();
   for (const file of registered) {
+    if (!file.endsWith(".mjs")) continue;
     const source = readFileSync(join(CLAUDE, "hooks", file), "utf8");
     for (const m of source.matchAll(/from "\.\/([\w.-]+\.mjs)"/g)) imported.add(m[1]);
   }
-  for (const file of readdirSync(join(CLAUDE, "hooks")).filter((f) => f.endsWith(".mjs"))) {
+  for (const file of readdirSync(join(CLAUDE, "hooks")).filter((f) => /\.(?:mjs|sh)$/.test(f))) {
     assert.ok(registered.has(file) || imported.has(file), `${file} is neither registered nor imported by a registered hook`);
   }
 });
@@ -96,7 +100,7 @@ test("enabledPlugins entries are name@marketplace booleans", () => {
 // Run a registered guard as Claude Code would: payload on stdin, in a given directory.
 const GUARD_FILES = [...new Set(guards.map((g) => hookFile(g.command)))];
 const run = (file, payload, cwd = CLAUDE) =>
-  spawnSync("node", [join(CLAUDE, "hooks", file)], {
+  spawnSync(runner(file), [join(CLAUDE, "hooks", file)], {
     input: typeof payload === "string" ? payload : JSON.stringify(payload),
     encoding: "utf8",
     cwd,
@@ -184,6 +188,16 @@ test("each guard answers a harmless call with 0 and still blocks what it exists 
       assert.equal(run(file, ok, repo), 0, `${file} on a harmless call`);
       assert.equal(run(file, bad, repo), 2, `${file} on ${JSON.stringify(bad.tool_input)}`);
     }
+    // The sign-off guard and the Bash side of the secret guard, both registered on the Bash matcher
+    const bashGroup = settings.hooks.PreToolUse.find((g) => new RegExp(g.matcher).test("Bash"));
+    const onBash = bashGroup.hooks.map((h) => hookFile(h.command));
+    assert.equal(onBash[0], "require-signoff.sh", "the sign-off guard runs first on Bash");
+    assert.ok(onBash.includes("guard-secret-writes.mjs"), "the secret guard also checks Bash");
+    assert.equal(run("require-signoff.sh", bash('git commit -m "fix: x"'), repo), 2, "a commit without -s");
+    assert.equal(run("require-signoff.sh", bash('git commit -s -m "fix: x"'), repo), 0, "a commit with -s");
+    assert.equal(run("require-signoff.sh", bash("git status"), repo), 0, "not a commit");
+    assert.equal(run("guard-secret-writes.mjs", bash("printf A=1 > .env"), repo), 2, "a Bash write to .env");
+    assert.equal(run("guard-secret-writes.mjs", bash("ls"), repo), 0, "a harmless Bash call");
     // guard-git-push-signed only reads the command; a harmless one passes
     assert.equal(run("guard-git-push-signed.mjs", bash("git status"), repo), 0);
     // guard-shell-portability reads SHELL, so its zsh rule is checked under a pinned SHELL

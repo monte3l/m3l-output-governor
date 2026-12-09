@@ -118,9 +118,9 @@ as a `!` command in the prompt, which runs without the hooks, for example
 never committed. To avoid it, run `node --test ".claude/tests/*.test.mjs"` before trusting
 a change to a hook or to settings; they would have caught it.
 
-`guard-secret-writes.mjs`, `guard-double-background.mjs` and `guard-git-push-signed.mjs` are
-verbatim copies of the org starters in `monte3l/.github` (`blueprint/files/`), as is the push
-guard's helper `lib/signed-range.mjs`. They also exit 2 on a payload that is not a JSON object
+`guard-secret-writes.mjs`, `guard-double-background.mjs`, `guard-git-push-signed.mjs` and
+`require-signoff.sh` are verbatim copies of the org starters in `monte3l/.github` (`blueprint/files/`), as is the push
+guard's helper `lib/signed-range.mjs`. The three `.mjs` guards also exit 2 on a payload that is not a JSON object
 (`could not read the hook payload; blocking`), because `onFailure` covers a crash and not a
 deliberate `exit 0`. If Claude Code ever stopped sending a JSON object on stdin, every Bash
 call and file write would be refused: recover as above. Do not edit these files here; change
@@ -132,7 +132,7 @@ Git workflow, enforced by the hooks above and by the `main` ruleset:
   branch. `main` rejects direct pushes and needs one approval. A pull request lands
   through the merge queue, which squashes it, so its title becomes the commit
   release-please reads.
-- **Commit with `git commit -s`** (the `dco` lane of `verify.yml` needs a `Signed-off-by`)
+- **Commit with `git commit -s`** (`require-signoff.sh` refuses a commit without it; the `dco` lane of `verify.yml` needs a `Signed-off-by`)
   and with a signature (the ruleset rejects unsigned commits). Conventional Commits, a
   lowercase imperative subject, a prose body. `commit-lint.yml` checks the PR title and
   every non-merge commit subject on the branch, so a bad subject needs a new commit, not a
