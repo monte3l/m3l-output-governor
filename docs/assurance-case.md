@@ -70,7 +70,7 @@ credentials. The architecture is in [Architecture](architecture.md).
 | Open design | Everything is public, and the script is short enough to read before installing | The README says so |
 | Separation of privilege | A merge needs a person other than the author, and a release needs the release workflow, and its tag points at a signed commit | Ruleset, `release.yml` |
 | Least common mechanism | The plugin shares no state with other plugins | The manifest |
-| Psychological acceptability | The report labels each figure exact or estimated | The README and `.claude/CLAUDE.md` |
+| Psychological acceptability | The report labels each figure exact or estimated | The README and `.claude/rules/scripts.md` |
 
 ## Common implementation weaknesses countered
 

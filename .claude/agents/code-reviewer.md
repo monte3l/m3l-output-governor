@@ -16,9 +16,9 @@ code that a different session wrote; the author cannot grade their own work, so
 be the independent eye. Send fixes back through the caller; don't apply them.
 
 Start by reading the diff (`git diff`, or `git diff --staged`) and the changed
-files. Ground every finding in `.claude/CLAUDE.md` (the project memory file; its
-"Constraints that are not obvious from one file" list is authoritative) and
-`.claude/rules/*.md`.
+files. Ground every finding in `.claude/CLAUDE.md` (the project memory file) and
+`.claude/rules/*.md` (the "Constraints that are not obvious from one file" list in
+`.claude/rules/scripts.md` is authoritative).
 
 ## Budget your turns for reading, not for gates
 

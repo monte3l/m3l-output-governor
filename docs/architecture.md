@@ -2,7 +2,7 @@
 
 This page shows the actors and actions in the system and every external
 interface the released plugin has. The file-by-file map is in
-[`.claude/CLAUDE.md`](../.claude/CLAUDE.md#architecture). The threat analysis is
+[`.claude/rules/scripts.md`](../.claude/rules/scripts.md). The threat analysis is
 in the [assurance case](assurance-case.md).
 
 ## Actors and actions
