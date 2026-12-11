@@ -187,7 +187,8 @@ defects. Do not "fix" the first one into a standing bypass.
 | Maintained | 0 | Scorecard scores any repository under 90 days old as 0. This one was created on 2026-10-19, so it resolves itself in January 2027 |
 | Fuzzing | 0 | Not applicable. The inputs are the maintainer's own local session transcripts and command-line arguments, not an untrusted network or binary parser. A fuzzing library would also end the repository's no-dependency rule |
 | Contributors | 0 | The check counts contributors from distinct organizations, and every contributor here belongs to `monte3l`. It needs people from outside, which a code change cannot supply |
-| CII-Best-Practices | 5 to 7 | The badge is at Passing and the target is Silver (Scorecard scores Passing 5, Silver 7, Gold 10). Gold needs `bus_factor` and `contributors_unassociated`, which one organization cannot meet, see [Governance](docs/GOVERNANCE.md#gold-level-criteria-this-project-does-not-meet) |
+| CII-Best-Practices | 7 | The badge is at Silver, reached on 2026-10-23 (Scorecard scores Passing 5, Silver 7, Gold 10). Gold needs `bus_factor` and `contributors_unassociated`, which one organization cannot meet, see [Governance](docs/GOVERNANCE.md#gold-level-criteria-this-project-does-not-meet) |
 
-The OpenSSF Best Practices badge is a real gap, not an accepted one, up to
-Silver. The alert stays open until the badge reaches Silver.
+The OpenSSF Best Practices badge met its Silver target on 2026-10-23, so the
+score stays at 7: the gap from 7 to 10 is Gold, which is accepted for the
+reason in the table.
