@@ -21,6 +21,6 @@ Otherwise report, in this order, labelling each number **exact** (the `exact` bl
 2. **Large Bash results.** `bashOverGate` results of `gateChars` characters or more, and `bashOverGateShareOfBilledInput`. Below 0.10, shrinking tool results is not worth building; this project measured about 0.02 on its author's sessions. The estimate ignores compaction, so it overstates.
 3. **Which lever the numbers support**, in one or two sentences, chosen from the "Levers" table in `${CLAUDE_PLUGIN_ROOT}/README.md`: effort when the thinking share is large, the built-in Concise style when answers are long (`exact.textAndToolUse` is large next to `exact.output`), `bashOutputMaxChars` only when the Bash share clears 0.10.
 
-Then state the limits plainly: transcripts of this project only, and the re-read figure is a model, not a measurement.
+Then state the limits plainly: transcripts of this project only, and the re-read figure is a model, not a measurement. If `multiIterationRequests` is not 0, say that the token totals may need re-checking against `usage.iterations`, because they use the top-level `usage` fields.
 
 Do not change any setting, and do not print or quote transcript content.
