@@ -174,14 +174,20 @@ effort.
 
 ## Requirements
 
-- **Claude Code**, with version 2.1.237 or newer for the Concise output style
-  and 2.1.261 or newer for `bashOutputMaxChars`. Those floors are for the two
-  levers this README discusses. `plugin.json` has no field for a minimum
-  version, so the plugin checks nothing itself. It was tested on Claude Code
-  2.1.303 and 2.1.304.
+- **Claude Code 2.1.323 or newer.** `plugin.json` declares
+  `"engines": { "claude-code": ">=2.1.323" }`, and 2.1.323 is the first version
+  that reads the field. Claude Code 2.0.15 to 2.1.75 reject a manifest that
+  carries it (see the
+  [plugins reference](https://code.claude.com/docs/en/plugins-reference)). The
+  two levers this README discusses have lower floors of their own: 2.1.237 for
+  the Concise output style and 2.1.261 for `bashOutputMaxChars`. The plugin was
+  first tested on 2.1.303 and 2.1.304, and CI runs the version pinned in
+  `tools/ci/`.
 - **Session transcripts that still exist.** Claude Code deletes them after 30
   days by default (`cleanupPeriodDays`), so the skill can only measure what is
-  left. See [data usage](https://code.claude.com/docs/en/data-usage).
+  left. Sessions started or last continued in Claude Desktop or Cowork are
+  exempt from that limit by default. See
+  [data usage](https://code.claude.com/docs/en/data-usage).
 - **A policy that allows the skill's shell command.** Two organization policies
   stop the skill. `disableSkillShellExecution` replaces its command with a note,
   and the skill says the command did not run. `allowManagedPermissionRulesOnly`
