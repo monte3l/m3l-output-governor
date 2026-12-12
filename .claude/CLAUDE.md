@@ -60,6 +60,12 @@ all listed in `docs.config.mjs` `pages` and left out of the fixture.
 The per-file table (every hook, agent, rule and skill under `.claude/`) is in
 `.claude/rules/harness.md`, which loads when you read or edit anything under `.claude/`.
 
+`enabledPlugins` in `.claude/settings.json` lists `claude-plugins-official` plugins
+only. The `m3l-*` plugins from the `monte3l` marketplace, this one included, stay out
+of it: each contributor who wants one runs `claude plugin install <name>@monte3l --scope local`,
+which enables it in the uncommitted `.claude/settings.local.json` for that clone only
+(see `CONTRIBUTING.md`, "Building and testing").
+
 ### If a guard breaks
 
 Every PreToolUse guard fails closed (`onFailure: "block"`): a hook that cannot start, times
