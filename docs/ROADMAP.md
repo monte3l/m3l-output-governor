@@ -56,7 +56,8 @@ and the date it was last looked at. Two are open:
 
 - **Rebuild the tool-result shrinking hook** without a workload where Bash
   results clear 10% of billed input at the planned gate. The baseline measured
-  about 2% (`UNVERIFIED.md`, Closed 2 and 18).
+  about 2%, and 3.7% on a re-run over Claude Code 2.1.318 to 2.1.345
+  (`UNVERIFIED.md`, Closed 2, 18 and 28). (checked: 2026-12-12) (tracker: M3L-27)
 - **Add a runtime dependency.** The plugin has no `package.json` and no network
   call, and that is part of why it is safe to install.
 - **Rewrite Claude's prose or earlier turns.** Output tokens are billed when
