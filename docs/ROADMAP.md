@@ -50,6 +50,11 @@ not ship an output style. (checked: 2026-12-12) (tracker: M3L-41)
 Running the skill in an interactive session, item 3 until now, passed on Claude
 Code 2.1.346 and is Closed 29. (checked: 2026-12-12) (tracker: M3L-25)
 
+The lever floors and the measure report were re-tested on Claude Code 2.1.346
+and are Closed 31. Every floor holds; the Concise floor of 2.1.237 now rests on
+the Claude Code CHANGELOG, because the output-styles page no longer names it.
+(checked: 2026-12-12) (tracker: M3L-150, M3L-26)
+
 ## What this project will not do
 
 - **Rebuild the tool-result shrinking hook** without a workload where Bash
