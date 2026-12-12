@@ -117,7 +117,9 @@ field list.
 > An earlier design also shrank tool results with a hook. A baseline over 359
 > real sessions showed Bash results of 8,000 characters or more carry about 2% of
 > billed input, so that layer was dropped. That baseline read each session's
-> main transcript only; counting subagent transcripts too gives 2.4%. The numbers are in
+> main transcript only; counting subagent transcripts too gives 2.4%. A re-run on
+> transcripts from Claude Code 2.1.318 to 2.1.345 gives 3.7% with subagents (3.0%
+> main only), still well under the 10% bar. The numbers are in
 > [`UNVERIFIED.md`](UNVERIFIED.md).
 
 ## Measure from the command line

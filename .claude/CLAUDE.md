@@ -16,7 +16,7 @@ rewrites typed prompts.
 
 A tool-result shrinking hook was designed and **rejected**: over 359 real
 sessions, Bash results of 8,000 characters or more carried about 2% of billed input
-(`UNVERIFIED.md`, Closed item 2; re-measured with subagent transcripts in item 18: 2.4%). Do not rebuild it without rerunning
+(`UNVERIFIED.md`, Closed item 2; re-measured with subagent transcripts in item 18: 2.4%; on transcripts after 2.1.307 in item 28: 3.7%). Do not rebuild it without rerunning
 `scripts/measure.mjs` on a workload that clears 10% at the planned gate.
 
 There is no package.json at the repository root, no build and no runtime dependency (the only
@@ -120,8 +120,8 @@ Git workflow, enforced by the hooks above and by the `main` ruleset:
 - When you change a flag, a default, an output field or a quoted number, update
   the README (or `evals/results.md`) in the same commit. `doc-parity.mjs` names
   what drifted. A quoted number that comes from the committed runs belongs in
-  `NUMBER_TABLE`; one that does not (the author's 36% thinking share, the 2% and
-  2.4% baselines, the 359 sessions, post hoc re-scoring) cannot be derived and
+  `NUMBER_TABLE`; one that does not (the author's 36% thinking share, the 2%,
+  2.4% and 3.7% baselines, the 359 sessions, post hoc re-scoring) cannot be derived and
   stays hand-kept.
 - `tests/doc-parity.test.mjs`, `scripts/doc-parity.mjs`, `docs.config.mjs`,
   `design/source`, `docs/` and `plugin-evals/` are left out of the P4 fixture
