@@ -36,21 +36,19 @@ Nothing is planned. The next change is whatever the 1.x series needs.
   organization stays at two members, so no outside contributor is planned.
   There is no committed timeline.
   (tracker: M3L-86)
-- **Only `claude -p` has run the skill.** The same skill file is used
-  interactively, so the risk is low, but it is not checked. See item 3 below.
-  (tracker: M3L-25)
 
 ## Unverified
 
 The open claims are in [`UNVERIFIED.md`](../UNVERIFIED.md), each with its source
-and the date it was last looked at. Two are open:
+and the date it was last looked at. One is open:
 
 - **Whether a custom output style could beat Concise** (item 1). The case is
   weak, because Concise already cut long answers by 16 to 42% and left short ones
   unchanged. It goes ahead only if a measurement shows at least a 10% gain over
   Concise. (checked: 2026-10-20) (tracker: M3L-41)
-- **Running the skill in an interactive session** (item 3, tracked in
-  [#85](https://github.com/monte3l/m3l-output-governor/issues/85); tracker: M3L-25). (checked: 2026-10-20)
+
+Running the skill in an interactive session, item 3 until now, passed on Claude
+Code 2.1.346 and is Closed 29. (checked: 2026-12-12) (tracker: M3L-25)
 
 ## What this project will not do
 
