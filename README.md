@@ -235,7 +235,7 @@ docs check.
 | `--live` | off | Spawn `claude -p` sessions. Without it, a dry run prints the plan and a cost estimate (48 runs, about $4.80) |
 | `--reps <n>` | 3 | Repetitions per task and arm |
 | `--tasks <ids>` | all 8 | Comma-separated task id prefixes, for example `T8` |
-| `--arms <list>` | `default,concise` | Any arm other than `concise` runs the default style, and `summarize.mjs` pairs only `default` with `concise` |
+| `--arms <list>` | `default,concise` | `concise` runs built-in Concise and `terse` runs the custom style in `evals/styles/terse.md`, copied into each scratch copy as a project style. Any other arm runs the default style. `summarize.mjs` pairs `default` with `concise` unless given `--base <arm> --candidate <arm>` |
 | `--max-spend <usd>` | 5 | A soft guard, checked before each run, so a run can take the total past it. Each run is also capped at `--max-budget-usd 1` and 240 seconds |
 | `--out <file>` | `evals/.results/p4-<UTC date>.jsonl` | Result rows. A rerun resumes past valid rows in this file, so by default resuming works within one UTC day |
 

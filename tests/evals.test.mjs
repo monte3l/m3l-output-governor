@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buildFixture, TASKS } from '../evals/p4.mjs'
+import { addStyles, buildFixture, STYLE_FILES, STYLES, TASKS } from '../evals/p4.mjs'
 import { summarize, pairUp, validRows, toMarkdown } from '../evals/summarize.mjs'
 
 const p4 = fileURLToPath(new URL('../evals/p4.mjs', import.meta.url))
@@ -83,7 +83,6 @@ test('each task has an id, a prompt, tools and a check that rejects empty text (
     assert.ok(t.id && t.prompt && t.tools)
     assert.equal(Boolean(t.check('', '.', '')), false, t.id)
   }
-  assert.equal(TASKS.find(t => t.id === 'T8-fact').check('The repository pins Node 24.'), true)
 })
 
 test('the fixture copies tracked files only, so an untracked or ignored file never reaches a run', () => {
@@ -106,6 +105,68 @@ test('the fixture copies tracked files only, so an untracked or ignored file nev
     rmSync(root, { recursive: true, force: true })
     if (dir) rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a dry run plans the arms it is given', () => {
+  const r = spawnSync('node', [p4, '--arms', 'concise,terse', '--tasks', 'T8', '--reps', '5'], { encoding: 'utf8' })
+  assert.equal(r.status, 0)
+  assert.match(r.stdout, /1 tasks x 2 arms x 5 reps = 10 runs/)
+  assert.match(r.stdout, /Dry run: nothing was spawned/)
+})
+
+test('the terse arm selects a custom style file that keeps the coding instructions', () => {
+  assert.deepEqual(STYLES, { concise: 'Concise', terse: 'Terse' })
+  const text = readFileSync(STYLE_FILES.terse, 'utf8')
+  assert.match(text, /^name: Terse$/m)
+  assert.match(text, /^keep-coding-instructions: true$/m)
+})
+
+test('addStyles copies a used style into the scratch copy and keeps it out of git status', () => {
+  const dir = buildFixture()
+  try {
+    const before = spawnSync('git', ['status', '--short'], { cwd: dir, encoding: 'utf8' }).stdout
+    addStyles(dir, ['default', 'concise'])
+    assert.equal(existsSync(join(dir, '.claude')), false)
+    addStyles(dir, ['concise', 'terse'])
+    assert.equal(readFileSync(join(dir, '.claude/output-styles/terse.md'), 'utf8'), readFileSync(STYLE_FILES.terse, 'utf8'))
+    assert.equal(spawnSync('git', ['status', '--short'], { cwd: dir, encoding: 'utf8' }).stdout, before)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('the T7 and T8 checks read the expected version and Node major from the fixture', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'p4-checks-'))
+  try {
+    mkdirSync(join(dir, '.claude-plugin'))
+    writeFileSync(join(dir, '.claude-plugin/plugin.json'), '{"version":"7.3.1","license":"MIT"}')
+    writeFileSync(join(dir, '.node-version'), '31\n')
+    const t7 = TASKS.find(t => t.id === 'T7-config').check
+    const t8 = TASKS.find(t => t.id === 'T8-fact').check
+    assert.equal(t7('Version 7.3.1, licence MIT.', dir), true)
+    assert.equal(t7('Version 0.1.0, licence MIT.', dir), false)
+    assert.equal(t7('Version 7.3.1, licence Apache-2.0.', dir), false)
+    assert.equal(t8('It pins Node 31.', dir), true)
+    assert.equal(t8('It pins Node 24.', dir), false)
+    assert.equal(t8('It pins Node 310.', dir), false)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('summarize can compare any two arms', () => {
+  const rows = [row('T1', 'concise', 1, 100), row('T1', 'terse', 1, 90), row('T1', 'default', 1, 500), row('T2', 'concise', 1, 100), row('T2', 'terse', 1, 70, { pass: false })]
+  const s = summarize(rows, { base: 'concise', candidate: 'terse' })
+  assert.equal(s.pairs, 2)
+  assert.deepEqual([s.outputTokens.default, s.outputTokens.concise], [200, 160])
+  assert.deepEqual(s.passed, { default: 2, concise: 1 })
+  const md = toMarkdown(s)
+  assert.match(md, /\| Measure \| Concise \| Terse \| Change \|/)
+  assert.match(md, /Terse gave fewer output tokens in 2 of 2 pairs/)
+  assert.match(md, /Passed \(Concise, Terse\)/)
+  assert.match(toMarkdown(summarize(rows)), /\| Measure \| Default \| Concise \| Change \|/)
+  const cli = spawnSync('node', [fileURLToPath(new URL('../evals/summarize.mjs', import.meta.url)), 'x.jsonl', '--other', 'y'], { encoding: 'utf8' })
+  assert.equal(cli.status, 2)
 })
 
 test('the T1 check accepts the wordings real answers use and still rejects an unrelated one', () => {
