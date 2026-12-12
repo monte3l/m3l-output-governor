@@ -1,0 +1,10 @@
+{
+  "name": "m3l-output-governor-fuzz",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pins fast-check for the property-based fuzz tests verify.yml runs. CI only: the plugin and its scripts still use no package.",
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  }
+}

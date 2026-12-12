@@ -75,9 +75,19 @@ its Security tab. None has been published so far.
 | Tool | What it checks | Threshold |
 | --- | --- | --- |
 | Dependency Review (`dependency-review.yml`) | Dependencies a pull request adds or changes: known vulnerabilities and licenses | Fails the pull request on a `high` or `critical` vulnerability, or a license outside the allow list |
-| Dependabot | Pinned Actions and the CI tools in `tools/ci/` and `tools/deploy/` | A bump arrives as a pull request after a cooldown. A `critical` or `high` advisory is merged as soon as its checks pass |
+| Dependabot | Pinned Actions and the CI tools in `tools/ci/`, `tools/deploy/` and `tools/fuzz/` | A bump arrives as a pull request after a cooldown. A `critical` or `high` advisory is merged as soon as its checks pass |
 | CodeQL (default setup) | Static analysis of the JavaScript and the workflows, on every push and pull request | A required check, so a finding blocks the merge |
 | zizmor and actionlint | The workflows | Fail the `workflow-lint` check |
+| fast-check property tests (`tools/fuzz/`, the `fuzz` lane of `verify.yml`) | `scripts/measure.mjs` on generated transcripts, malformed ones included: it never throws and reports only finite counts, its exact totals match the usage it was given, no transcript text reaches the report, and the Bash gate counts exactly the results at or over it | Part of the required `verify` check, so a failing property blocks the merge. A failure prints the seed and the shrunk counterexample to replay it |
+
+**Fuzzing.** The property tests run on every pull request, at 100 to 500
+generated cases a property. They are `.js` files that import `fast-check`, which
+is what OpenSSF Scorecard's Fuzzing check looks for in a JavaScript repository.
+fast-check is a CI-only package pinned in `tools/fuzz/`; the plugin and its
+scripts still use none. The first run found that a `null` content block crashed
+`measure.mjs`. The same fix stops a usage field written as a string from
+turning a total into a string, and a tool named `constructor` from giving a
+non-number. `tests/measure.test.mjs` keeps a case for each.
 
 **Remediation thresholds.** A `critical` or `high` finding in a dependency or in
 the code is fixed before the change that introduced it merges, or before the next
@@ -185,7 +195,6 @@ defects. Do not "fix" the first one into a standing bypass.
 | --- | --- | --- |
 | Branch-Protection | 8 | The top tier asks for two approvals. The organization has two members, so a PR has one reviewer who is not its author, and requiring two would block every merge unless a standing bypass existed. The `main` ruleset has an empty bypass list on purpose. Every other protection is on: a code-owner approval, approval of the last push, stale-review dismissal, an up-to-date branch, required checks, signed commits, and no force-push or deletion |
 | Maintained | 0 | Scorecard scores any repository under 90 days old as 0. This one was created on 2026-10-19, so it resolves itself in January 2027 |
-| Fuzzing | 0 | Not applicable. The inputs are the maintainer's own local session transcripts and command-line arguments, not an untrusted network or binary parser. A fuzzing library would also end the repository's no-dependency rule |
 | Contributors | 0 | The check counts contributors from distinct organizations, and every contributor here belongs to `monte3l`. It needs people from outside, which a code change cannot supply |
 | CII-Best-Practices | 7 | The badge is at Silver, reached on 2026-10-23 (Scorecard scores Passing 5, Silver 7, Gold 10). Gold needs `bus_factor` and `contributors_unassociated`, which one organization cannot meet, see [Governance](docs/GOVERNANCE.md#gold-level-criteria-this-project-does-not-meet) |
 
