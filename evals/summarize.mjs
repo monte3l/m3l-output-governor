@@ -94,6 +94,16 @@ export const summarize = (rows, { base = ARMS.base, candidate = ARMS.candidate }
   }
 }
 
+/** Joins the rows of several runs into one set. Reps are renumbered after the previous run's highest, so no two runs' pairs collide. */
+export const poolRuns = runs => {
+  let offset = 0
+  return runs.flatMap(rows => {
+    const shifted = rows.map(r => ({ ...r, rep: r.rep + offset }))
+    offset += Math.max(0, ...rows.map(r => r.rep))
+    return shifted
+  })
+}
+
 const pct = n => `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`
 
 export const toMarkdown = s => {
@@ -125,13 +135,16 @@ export const toMarkdown = s => {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [file, ...rest] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const cut = args.findIndex(a => a.startsWith('--'))
+  const files = cut === -1 ? args : args.slice(0, cut)
+  const rest = cut === -1 ? [] : args.slice(cut)
   const flag = name => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : undefined }
   const arms = { base: flag('base') ?? ARMS.base, candidate: flag('candidate') ?? ARMS.candidate }
-  if (!file || file.startsWith('--') || rest.some((a, i) => i % 2 === 0 && !['--base', '--candidate'].includes(a)) || rest.length % 2) {
-    console.error('usage: summarize.mjs <results.jsonl> [--base <arm>] [--candidate <arm>]')
+  if (!files.length || rest.some((a, i) => i % 2 === 0 && !['--base', '--candidate'].includes(a)) || rest.length % 2) {
+    console.error('usage: summarize.mjs <results.jsonl>... [--base <arm>] [--candidate <arm>]')
     process.exit(2)
   }
-  const rows = readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-  process.stdout.write(toMarkdown(summarize(rows, arms)))
+  const runs = files.map(file => readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)))
+  process.stdout.write(toMarkdown(summarize(poolRuns(runs), arms)))
 }

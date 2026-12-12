@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { addStyles, buildFixture, STYLE_FILES, STYLES, TASKS } from '../evals/p4.mjs'
-import { summarize, pairUp, validRows, toMarkdown } from '../evals/summarize.mjs'
+import { summarize, pairUp, poolRuns, validRows, toMarkdown } from '../evals/summarize.mjs'
 
 const p4 = fileURLToPath(new URL('../evals/p4.mjs', import.meta.url))
 
@@ -167,6 +167,27 @@ test('summarize can compare any two arms', () => {
   assert.match(toMarkdown(summarize(rows)), /\| Measure \| Default \| Concise \| Change \|/)
   const cli = spawnSync('node', [fileURLToPath(new URL('../evals/summarize.mjs', import.meta.url)), 'x.jsonl', '--other', 'y'], { encoding: 'utf8' })
   assert.equal(cli.status, 2)
+})
+
+test('poolRuns renumbers reps so runs do not pair across each other', () => {
+  const a = [row('T1', 'concise', 1, 100), row('T1', 'terse', 1, 90), row('T1', 'concise', 2, 100), row('T1', 'terse', 2, 80)]
+  const b = [row('T1', 'concise', 1, 200), row('T1', 'terse', 1, 100)]
+  const pooled = poolRuns([a, b])
+  assert.deepEqual(pooled.map(r => r.rep), [1, 1, 2, 2, 3, 3])
+  const s = summarize(pooled, { base: 'concise', candidate: 'terse' })
+  assert.equal(s.pairs, 3)
+  assert.deepEqual([s.outputTokens.default, s.outputTokens.concise], [400, 270])
+  assert.equal(a[0].rep, 1)
+  const file = name => { const f = join(mkdtempSync(join(tmpdir(), 'p4-pool-')), name); writeFileSync(f, name === 'a.jsonl' ? a.map(r => JSON.stringify(r)).join('\n') : b.map(r => JSON.stringify(r)).join('\n')); return f }
+  const [fa, fb] = [file('a.jsonl'), file('b.jsonl')]
+  try {
+    const cli = spawnSync('node', [fileURLToPath(new URL('../evals/summarize.mjs', import.meta.url)), fa, fb, '--base', 'concise', '--candidate', 'terse'], { encoding: 'utf8' })
+    assert.equal(cli.status, 0)
+    assert.match(cli.stdout, /Pairs: 3\./)
+    assert.match(cli.stdout, /\| Output tokens, total \| 400 \| 270 \|/)
+  } finally {
+    for (const f of [fa, fb]) rmSync(dirname(f), { recursive: true, force: true })
+  }
 })
 
 test('the T1 check accepts the wordings real answers use and still rejects an unrelated one', () => {

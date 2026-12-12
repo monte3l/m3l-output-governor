@@ -37,7 +37,7 @@ Scripts are plain Node `.mjs`. The README is the user-facing spec.
 | `node design/source/docs-kit/build.mjs --out _site` | Builds the site locally. `_site/` is gitignored |
 | `node scripts/doc-parity.mjs` | Only the doc-versus-code parity checks. Prints `ok` or each drift, exit 1 on drift |
 | `node scripts/measure.mjs [--gate <chars>] [--project] <transcript.jsonl or directory…>` | Token baseline from session transcripts. `--project` means the current directory's transcript folder. Prints counts only |
-| `node evals/summarize.mjs <results.jsonl>` | Prints the P4 table from result rows. Free, deterministic (seeded bootstrap) |
+| `node evals/summarize.mjs <results.jsonl>... [--base <arm> --candidate <arm>]` | Prints the P4 table from result rows, pooling several files. Free, deterministic (seeded bootstrap). `--base concise --candidate terse` for the custom style runs |
 | `node evals/p4.mjs [--live]` | Default versus Concise on `claude-opus-5-5` at `medium`. **Without `--live` it is a dry run** that prints the plan and a cost estimate. `--live` spawns `claude -p` sessions and spends about $5 |
 | `.github/bin/apply-repo-baseline.sh monte3l/m3l-output-governor` | Run from the `.github` repo checkout, read-only: compares this repository with the org baseline |
 

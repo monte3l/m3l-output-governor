@@ -40,12 +40,12 @@ Nothing is planned. The next change is whatever the 1.x series needs.
 ## Unverified
 
 The open claims are in [`UNVERIFIED.md`](../UNVERIFIED.md), each with its source
-and the date it was last looked at. One is open:
+and the date it was last looked at. None is open.
 
-- **Whether a custom output style could beat Concise** (item 1). The case is
-  weak, because Concise already cut long answers by 16 to 42% and left short ones
-  unchanged. It goes ahead only if a measurement shows at least a 10% gain over
-  Concise. (checked: 2026-10-20) (tracker: M3L-41)
+Whether a custom output style beats Concise, item 1 until now, was measured and
+is Closed 30. A candidate style cut output tokens 11.5% further than Concise but
+missed one more review check, so it does not meet the bar and the plugin does
+not ship an output style. (checked: 2026-12-12) (tracker: M3L-41)
 
 Running the skill in an interactive session, item 3 until now, passed on Claude
 Code 2.1.346 and is Closed 29. (checked: 2026-12-12) (tracker: M3L-25)
