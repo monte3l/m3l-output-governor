@@ -89,6 +89,22 @@ test('skips unreadable files and malformed lines', () => {
   assert.equal(m.exact.output, 5)
 })
 
+// Found by the fast-check fuzz tests in tools/fuzz/: a null content block threw, and a string usage field turned a sum into a string.
+test('malformed rows count as nothing instead of crashing or corrupting the totals', () => {
+  const m = measure([transcript([
+    { type: 'assistant', message: { id: 'n', usage: {}, content: [null] } },
+    { type: 'assistant', message: { id: 's', usage: { output_tokens: '7', input_tokens: -3, cache_read_input_tokens: Infinity }, content: 5 } },
+    { type: 'user', message: { content: [null, { type: 'tool_result', tool_use_id: 'x', content: [null, { text: 'abc' }] }] } },
+    assistant('c', usage(4, 1), [{ type: 'tool_use', id: 'k', name: 'constructor' }]),
+    result('k', 'x'.repeat(40)),
+  ])])
+  assert.equal(m.requests, 3)
+  assert.equal(m.exact.output, 4)
+  assert.equal(m.exact.input, 1)
+  assert.equal(m.exact.cacheRead, 100)
+  assert.deepEqual(m.estimated.toolResultTokensByTool, { constructor: 10, unknown: 1 })
+})
+
 test('a directory argument expands to its .jsonl files, sorted, and other arguments pass through', () => {
   const dir = mkdtempSync(join(tmpdir(), 'm3l-og-dir-'))
   writeFileSync(join(dir, 'b.jsonl'), '')

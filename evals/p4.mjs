@@ -34,7 +34,7 @@ const testsPass = dir => {
 // the project memory and notes that describe the seeded bug, installed dependencies, and the docs site's own
 // checks and vendored design files (a failing test or a large tree there would change what each run sees),
 // and the tracked groundwork reports, which describe the harness rather than the code under test.
-const EXCLUDED = /\/(\.git|evals|docs|plugin-evals|\.claude|\.groundwork|node_modules|UNVERIFIED\.md|tests\/evals\.test\.mjs|tests\/doc-parity\.test\.mjs|scripts\/doc-parity\.mjs|docs\.config\.mjs|design\/source|design\/tokens\.css|design\/SHA256SUMS)(\/|$)/
+const EXCLUDED = /\/(\.git|evals|docs|plugin-evals|\.claude|\.groundwork|node_modules|UNVERIFIED\.md|tests\/evals\.test\.mjs|tests\/doc-parity\.test\.mjs|scripts\/doc-parity\.mjs|docs\.config\.mjs|design\/source|design\/tokens\.css|design\/SHA256SUMS|tools\/fuzz)(\/|$)/
 
 /**
  * A scratch copy of this repository with a seeded boundary bug in scripts/measure.mjs (`>=` made `>`),

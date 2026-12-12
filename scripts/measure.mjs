@@ -8,7 +8,11 @@ import { pathToFileURL } from 'node:url'
 export const DEFAULT_GATE_CHARS = 8000
 const CHARS_PER_TOKEN = 4
 
-const textOf = c => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => b.text ?? '').join('') : '')
+const textOf = c => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => b?.text ?? '').join('') : '')
+// A malformed transcript (a hand-edited file, a future format) must not crash the report or turn a sum into a string:
+// a usage field that is not a non-negative number counts as 0, and content that is not an array holds no blocks.
+const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0)
+const blocks = c => (Array.isArray(c) ? c : [])
 const estTokens = chars => Math.round(chars / CHARS_PER_TOKEN)
 
 const parse = file => {
@@ -72,7 +76,8 @@ export const expandPaths = args =>
 export const measure = (files, { gateChars = DEFAULT_GATE_CHARS } = {}) => {
   const t = {
     sessions: 0, subagentFiles: 0, requests: 0, multiIteration: 0, input: 0, cacheRead: 0, cacheCreate: 0, output: 0, thinking: 0,
-    resultChars: {}, bashCount: 0, bashMaxChars: 0, bashReread: 0,
+    // No prototype, so a tool named `constructor` or `__proto__` is counted like any other name.
+    resultChars: Object.create(null), bashCount: 0, bashMaxChars: 0, bashReread: 0,
     gateCount: 0, gateChars: 0, gateReread: 0, allReread: 0,
   }
 
@@ -96,16 +101,16 @@ export const measure = (files, { gateChars = DEFAULT_GATE_CHARS } = {}) => {
           req++
           // Token fields below use the top-level usage. A request with several iterations is only counted, not summed.
           if (Array.isArray(u.iterations) && u.iterations.length > 1) t.multiIteration++
-          t.input += u.input_tokens ?? 0
-          t.cacheRead += u.cache_read_input_tokens ?? 0
-          t.cacheCreate += u.cache_creation_input_tokens ?? 0
-          t.output += u.output_tokens ?? 0
-          t.thinking += u.output_tokens_details?.thinking_tokens ?? 0
+          t.input += num(u.input_tokens)
+          t.cacheRead += num(u.cache_read_input_tokens)
+          t.cacheCreate += num(u.cache_creation_input_tokens)
+          t.output += num(u.output_tokens)
+          t.thinking += num(u.output_tokens_details?.thinking_tokens)
         }
-        for (const b of o.message.content ?? []) if (b.type === 'tool_use') toolName.set(b.id, b.name)
+        for (const b of blocks(o.message.content)) if (b?.type === 'tool_use') toolName.set(b.id, b.name)
       } else if (o.type === 'user' && Array.isArray(o.message?.content)) {
         for (const b of o.message.content) {
-          if (b.type !== 'tool_result') continue
+          if (b?.type !== 'tool_result') continue
           const tool = toolName.get(b.tool_use_id) ?? 'unknown'
           const chars = textOf(b.content).length
           t.resultChars[tool] = (t.resultChars[tool] ?? 0) + chars

@@ -20,8 +20,9 @@ sessions, Bash results of 8,000 characters or more carried about 2% of billed in
 `scripts/measure.mjs` on a workload that clears 10% at the planned gate.
 
 There is no package.json at the repository root, no build and no runtime dependency (the only
-`package.json` files are in `tools/ci/`, which pins the Claude Code that CI uses, and
-`tools/deploy/`, which pins the wrangler that deploys the docs site).
+`package.json` files are in `tools/ci/`, which pins the Claude Code that CI uses,
+`tools/deploy/`, which pins the wrangler that deploys the docs site, and `tools/fuzz/`,
+which pins fast-check for the property tests).
 Scripts are plain Node `.mjs`. The README is the user-facing spec.
 `UNVERIFIED.md` records what was confirmed by a live check and what is open.
 
@@ -31,6 +32,7 @@ Scripts are plain Node `.mjs`. The README is the user-facing spec.
 | --- | --- |
 | `node --test "tests/*.test.mjs"` | Runs the unit tests. Pass a file path to run one |
 | `node --test --experimental-test-coverage --test-coverage-include="scripts/**" --test-coverage-include="evals/**" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 "tests/*.test.mjs"` | The unit tests with the 80% coverage gate that `verify.yml` enforces (OpenSSF Silver). It measures about 90% lines today. CI also runs `editorconfig-checker -disable-indent-size` over tracked files, skipping `design/source/`, `design/tokens.css`, `design/SHA256SUMS`, `LICENSES/`, `*.jsonl` and lockfiles |
+| `npm ci --prefix tools/fuzz --ignore-scripts`, then `node --test "tools/fuzz/*.test.js"` | The fast-check property tests of `measure.mjs`, the `fuzz` lane of `verify.yml`. `.js`, not `.mjs`, because OpenSSF Scorecard's Fuzzing check scans only `*.js` for the import. A failure prints the seed and the shrunk counterexample |
 | `claude plugin validate --strict .` | Checks the plugin manifest. CI runs the Claude Code version pinned in `tools/ci/` (`npm ci --prefix tools/ci`, then put its `node_modules/.bin` first on `PATH`) |
 | `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor` | The org's plugin metadata check, which `verify.yml` runs in the `plugin` lane: `description` in `.claude-plugin/plugin.json` equals the GitHub repository description, and `keywords`, if set, equal its topics. Needs `gh` signed in. It compares with the live repository, so change the GitHub setting first (`gh repo edit`), then the manifest. It lives in `tools/ci/`, not `bin/`, because a plugin's top-level `bin/` goes on the `PATH` of every user's Bash tool |
 | `node design/source/docs-kit/build.mjs --check` | The docs site gate (writes nothing): links, every tracked `*.md` is a page or excluded with a reason, `design/SHA256SUMS`, the `design/local/` CSS rule, and `scripts/doc-parity.mjs`. CI runs it in `verify.yml` |
@@ -130,7 +132,7 @@ Git workflow, enforced by the hooks above and by the `main` ruleset:
   2.4% and 3.7% baselines, the 359 sessions, post hoc re-scoring) cannot be derived and
   stays hand-kept.
 - `tests/doc-parity.test.mjs`, `scripts/doc-parity.mjs`, `docs.config.mjs`,
-  `design/source`, `docs/` and `plugin-evals/` are left out of the P4 fixture
+  `design/source`, `docs/`, `plugin-evals/` and `tools/fuzz/` are left out of the P4 fixture
   (`EXCLUDED` in `evals/p4.mjs`), so a docs-site file or a plugin-eval case
   never changes what a live run sees.
 - `reuse.yml` checks licensing against `REUSE.toml`, which covers `**` as MIT, so new

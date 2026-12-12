@@ -9,10 +9,11 @@ name: Verify
 # `checks` (tests, the harness tests and the docs kit, no npm packages),
 # `node-lts-1` and `node-lts-2` (the tests and the docs kit on Node's
 # Maintenance lines, see "Node LTS policy" in the org blueprint),
-# `plugin` (Claude Code), `dco`.
+# `fuzz` (fast-check property tests), `plugin` (Claude Code), `dco`.
 #
-# Only the `plugin` lane installs anything. Claude Code comes from
-# tools/ci/, whose committed lockfile pins it by integrity hash. Its
+# Only the `fuzz` and `plugin` lanes install anything. fast-check comes from
+# tools/fuzz/ and Claude Code from tools/ci/, each pinned by integrity hash in
+# a committed lockfile. Claude Code's
 # install script runs (it fetches the native binary), so every lane holds
 # read-only permissions and no repository secrets (the metadata check gets
 # the read-only GITHUB_TOKEN after npm ci). `claude plugin validate` runs without
@@ -113,6 +114,24 @@ jobs:
           node-version: lts/-2
       - run: node --test "tests/*.test.mjs"
       - run: node design/source/docs-kit/build.mjs --check
+
+  # Property-based fuzz tests of scripts/measure.mjs with fast-check, pinned
+  # by tools/fuzz/'s committed lockfile. They are `.js` because OpenSSF
+  # Scorecard's Fuzzing check only scans `*.js` for a fast-check import.
+  # fast-check has no install script, so `--ignore-scripts` costs nothing.
+  fuzz:
+    name: Fuzz (fast-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - run: npm ci --prefix tools/fuzz --ignore-scripts
+      - run: node --test "tools/fuzz/*.test.js"
 
   plugin:
     name: Plugin
@@ -219,7 +238,7 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
-    needs: [checks, node-lts-1, node-lts-2, plugin, dco]
+    needs: [checks, node-lts-1, node-lts-2, fuzz, plugin, dco]
     if: always()
     timeout-minutes: 5
     steps:
