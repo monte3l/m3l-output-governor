@@ -45,6 +45,18 @@ there is no library or SDK to install. To work on it, clone the repository and
 run the commands in the
 [README](README.md#working-on-this-repo).
 
+To run a released `m3l-*` plugin, this one included, while you work in this clone,
+install it at local scope. It is enabled in the uncommitted
+`.claude/settings.local.json` for this clone only, because `.claude/settings.json`
+enables `claude-plugins-official` plugins only:
+
+```zsh
+claude plugin marketplace add monte3l/m3l-plugins
+claude plugin install m3l-output-governor@monte3l --scope local
+```
+
+To run your checkout instead, start a session with `claude --plugin-dir .`.
+
 | When | What runs |
 | --- | --- |
 | Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node design/source/docs-kit/build.mjs --check` |
