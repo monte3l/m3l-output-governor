@@ -16,13 +16,17 @@ const change = (from, to) => (to / from - 1) * 100
 /** Rows that finished: an errored run (for example a spend-limit 400) carries no tokens and is excluded. */
 export const validRows = rows => rows.filter(r => !r.error && r.outputTokens > 0)
 
-/** Pairs a default row with a concise row of the same task and rep. */
-export const pairUp = rows => {
+// The arms compared. The result keeps the keys `default` (the base arm) and `concise` (the candidate arm) whatever they are.
+const ARMS = { base: 'default', candidate: 'concise' }
+
+/** Pairs a base-arm row with a candidate-arm row of the same task and rep (default with concise unless told otherwise). */
+// Defaults are per field, so `rows.map(summarize)`, which passes an index as the second argument, still pairs default with concise.
+export const pairUp = (rows, { base = ARMS.base, candidate = ARMS.candidate } = {}) => {
   const byKey = new Map(validRows(rows).map(r => [`${r.task}|${r.rep}|${r.arm}`, r]))
   const pairs = []
   for (const r of byKey.values()) {
-    if (r.arm !== 'default') continue
-    const concise = byKey.get(`${r.task}|${r.rep}|concise`)
+    if (r.arm !== base) continue
+    const concise = byKey.get(`${r.task}|${r.rep}|${candidate}`)
     if (concise) pairs.push({ task: r.task, rep: r.rep, d: r, c: concise })
   }
   return pairs
@@ -53,9 +57,10 @@ const bootstrap = pairs => {
   return { total: interval(totals), median: interval(medians) }
 }
 
-export const summarize = rows => {
-  const pairs = pairUp(rows)
-  if (!pairs.length) return { pairs: 0 }
+export const summarize = (rows, { base = ARMS.base, candidate = ARMS.candidate } = {}) => {
+  const arms = { base, candidate }
+  const pairs = pairUp(rows, arms)
+  if (!pairs.length) return { pairs: 0, arms }
   const defaults = pairs.map(p => p.d)
   const concises = pairs.map(p => p.c)
   const perPair = pairs.map(p => change(p.d.outputTokens, p.c.outputTokens)).sort((a, b) => a - b)
@@ -77,6 +82,7 @@ export const summarize = rows => {
   const interval = bootstrap(pairs)
   return {
     pairs: pairs.length,
+    arms,
     outputTokens: { default: output[0], concise: output[1], changePct: change(...output), intervalPct: interval.total },
     medianPairChangePct: { value: median(perPair), intervalPct: interval.median, conciseLower: perPair.filter(x => x < 0).length, min: perPair[0], max: perPair[perPair.length - 1] },
     visibleChars: { default: chars[0], concise: chars[1], changePct: change(...chars) },
@@ -88,16 +94,29 @@ export const summarize = rows => {
   }
 }
 
+/** Joins the rows of several runs into one set. Reps are renumbered after the previous run's highest, so no two runs' pairs collide. */
+export const poolRuns = runs => {
+  let offset = 0
+  return runs.flatMap(rows => {
+    const shifted = rows.map(r => ({ ...r, rep: r.rep + offset }))
+    offset += Math.max(0, ...rows.map(r => r.rep))
+    return shifted
+  })
+}
+
 const pct = n => `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`
 
 export const toMarkdown = s => {
   if (!s.pairs) return 'No complete pairs.\n'
   const [lo, hi] = s.outputTokens.intervalPct
   const [mlo, mhi] = s.medianPairChangePct.intervalPct
+  const label = arm => arm[0].toUpperCase() + arm.slice(1)
+  const B = label(s.arms.base)
+  const C = label(s.arms.candidate)
   return [
     `Pairs: ${s.pairs}. Errored runs excluded: ${s.excludedErrorRuns}.`,
     '',
-    '| Measure | Default | Concise | Change |',
+    `| Measure | ${B} | ${C} | Change |`,
     '| --- | --- | --- | --- |',
     `| Output tokens, total | ${s.outputTokens.default} | ${s.outputTokens.concise} | ${pct(s.outputTokens.changePct)} (95% interval ${pct(lo)} to ${pct(hi)}) |`,
     `| Output tokens, median per pair | | | ${pct(s.medianPairChangePct.value)} (95% interval ${pct(mlo)} to ${pct(mhi)}) |`,
@@ -106,9 +125,9 @@ export const toMarkdown = s => {
     `| Cost (USD) | ${s.cost.default.toFixed(2)} | ${s.cost.concise.toFixed(2)} | ${pct(s.cost.changePct)} |`,
     `| Checks passed | ${s.passed.default}/${s.pairs} | ${s.passed.concise}/${s.pairs} | |`,
     '',
-    `Concise gave fewer output tokens in ${s.medianPairChangePct.conciseLower} of ${s.pairs} pairs (range ${pct(s.medianPairChangePct.min)} to ${pct(s.medianPairChangePct.max)}).`,
+    `${C} gave fewer output tokens in ${s.medianPairChangePct.conciseLower} of ${s.pairs} pairs (range ${pct(s.medianPairChangePct.min)} to ${pct(s.medianPairChangePct.max)}).`,
     '',
-    '| Task | Pairs | Median output change | Passed (default, Concise) |',
+    `| Task | Pairs | Median output change | Passed (${s.arms.base === 'default' ? 'default' : B}, ${C}) |`,
     '| --- | --- | --- | --- |',
     ...s.tasks.map(t => `| ${t.task} | ${t.pairs} | ${pct(t.medianChangePct)} | ${t.passDefault}/${t.pairs}, ${t.passConcise}/${t.pairs} |`),
     '',
@@ -116,11 +135,16 @@ export const toMarkdown = s => {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const file = process.argv[2]
-  if (!file) {
-    console.error('usage: summarize.mjs <results.jsonl>')
+  const args = process.argv.slice(2)
+  const cut = args.findIndex(a => a.startsWith('--'))
+  const files = cut === -1 ? args : args.slice(0, cut)
+  const rest = cut === -1 ? [] : args.slice(cut)
+  const flag = name => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : undefined }
+  const arms = { base: flag('base') ?? ARMS.base, candidate: flag('candidate') ?? ARMS.candidate }
+  if (!files.length || rest.some((a, i) => i % 2 === 0 && !['--base', '--candidate'].includes(a)) || rest.length % 2) {
+    console.error('usage: summarize.mjs <results.jsonl>... [--base <arm>] [--candidate <arm>]')
     process.exit(2)
   }
-  const rows = readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
-  process.stdout.write(toMarkdown(summarize(rows)))
+  const runs = files.map(file => readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)))
+  process.stdout.write(toMarkdown(summarize(poolRuns(runs), arms)))
 }

@@ -174,6 +174,13 @@ Code docs at code.claude.com.
 Check your own share of thinking in output with `measure.mjs` before changing
 effort.
 
+A custom output style can go further than Concise, but not for free. A terser
+candidate (`evals/styles/terse.md`) cut output tokens 11.5% more than Concise over
+80 paired runs, and failed 2 of 80 checks against 1 of 80, each a review that
+missed the main finding. Cost per run fell only 1.8%. That misses the bar set for
+it, so this project recommends Concise and ships no output style (`UNVERIFIED.md`,
+Closed 30).
+
 ## Requirements
 
 - **Claude Code 2.1.323 or newer.** `plugin.json` declares
@@ -215,6 +222,7 @@ node design/source/docs-kit/build.mjs --check     # docs site gate: links, page 
 node design/source/docs-kit/build.mjs --out _site # build the docs site locally
 node scripts/doc-parity.mjs                       # only the doc-versus-code parity checks
 node evals/summarize.mjs evals/p4-2026-10-19.jsonl   # reproduce the P4 table, free (also the -run2 and -run3 files)
+node evals/summarize.mjs evals/p4-2026-12-12-terse.jsonl evals/p4-2026-12-12-terse-run2.jsonl --base concise --candidate terse   # Terse against Concise, both runs pooled
 node evals/p4.mjs                                 # dry run: prints the plan and a cost estimate
 node evals/p4.mjs --live                          # spends about $5 on the credential claude resolves
 claude plugin eval . --trust-plugin --no-publish --allow-tools 'Bash(node *)' --max-cost-usd 3   # skill cases in plugin-evals/, billed (about $0.02 on Haiku, $0.58 on Opus)
@@ -224,7 +232,8 @@ Commits are Conventional Commits, signed, with a `Signed-off-by` trailer
 (`git commit -s`). The `DCO sign-off` check fails a pull request that has a
 commit without one.
 
-The live eval compares built-in Concise with the default style on Opus 5.5.
+The live eval compares built-in Concise with the default style on Opus 5.5, and
+the custom Terse style with Concise (`--arms concise,terse`).
 Results and limits are in [`evals/results.md`](evals/results.md). The numbers
 quoted in this README and in `evals/results.md` are recomputed from the committed
 runs by `scripts/doc-parity.mjs`, so a hand-copied figure that drifts fails the
@@ -235,7 +244,7 @@ docs check.
 | `--live` | off | Spawn `claude -p` sessions. Without it, a dry run prints the plan and a cost estimate (48 runs, about $4.80) |
 | `--reps <n>` | 3 | Repetitions per task and arm |
 | `--tasks <ids>` | all 8 | Comma-separated task id prefixes, for example `T8` |
-| `--arms <list>` | `default,concise` | Any arm other than `concise` runs the default style, and `summarize.mjs` pairs only `default` with `concise` |
+| `--arms <list>` | `default,concise` | `concise` runs built-in Concise and `terse` runs the custom style in `evals/styles/terse.md`, copied into each scratch copy as a project style. Any other arm runs the default style. `summarize.mjs` pairs `default` with `concise` unless given `--base <arm> --candidate <arm>` |
 | `--max-spend <usd>` | 5 | A soft guard, checked before each run, so a run can take the total past it. Each run is also capped at `--max-budget-usd 1` and 240 seconds |
 | `--out <file>` | `evals/.results/p4-<UTC date>.jsonl` | Result rows. A rerun resumes past valid rows in this file, so by default resuming works within one UTC day |
 
@@ -251,7 +260,7 @@ repeated calls, answer length, pass, error).
   built from the repository's Markdown. A page is on it only if it is listed in
   `docs.config.mjs`.
 - [`evals/results.md`](evals/results.md) -- the three recorded Concise-style
-  runs and their limits.
+  runs, the two Terse-against-Concise runs, and their limits.
 - [`UNVERIFIED.md`](UNVERIFIED.md) -- what was confirmed by a live check, and
   what is still open.
 - [`SECURITY.md`](SECURITY.md) -- reporting a vulnerability, the accepted CI

@@ -14,10 +14,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { assertSame, assertSameSet, codeSpans, section, tableColumn } from '../design/source/docs-kit/lib/parity.mjs'
 import { TASKS } from '../evals/p4.mjs'
-import { pairUp, summarize } from '../evals/summarize.mjs'
+import { pairUp, poolRuns, summarize } from '../evals/summarize.mjs'
 import { DEFAULT_GATE_CHARS, measure } from './measure.mjs'
 
 export const RUN_FILES = ['evals/p4-2026-10-19.jsonl', 'evals/p4-2026-10-19-run2.jsonl', 'evals/p4-2026-10-19-run3.jsonl']
+/** The Terse-against-Concise runs, in order: pooled with `poolRuns`, so the order fixes the bootstrap interval. */
+export const STYLE_RUN_FILES = ['evals/p4-2026-12-12-terse.jsonl', 'evals/p4-2026-12-12-terse-run2.jsonl']
+const STYLE_ARMS = { base: 'concise', candidate: 'terse' }
 
 /** Objects whose keys are data (tool names), not fields: the path stops there. */
 export const OPEN_MAPS = ['estimated.toolResultTokensByTool']
@@ -207,6 +210,40 @@ export const NUMBER_TABLE = [
   { file: 'UNVERIFIED.md', needle: 'T4-review ({+}%, {+}%) and T8-fact ({+}%, {+}%)', decimals: 0, metric: ({ rows }) => ['T4-review', 'T8-fact'].flatMap(id => [taskMeanChange(rows[1], id), taskMeanChange(rows[2], id)]) },
   { file: 'UNVERIFIED.md', needle: 'about {+}% in total and {+}% median per pair', decimals: 0,
     metric: ({ s }) => [mean([s[1].outputTokens.changePct, s[2].outputTokens.changePct]), mean([s[1].medianPairChangePct.value, s[2].medianPairChangePct.value])] },
+
+  // Terse against Concise (`t`: the two runs and both pooled, see STYLE_RUN_FILES).
+  { file: 'README.md', needle: 'cut output tokens {}% more than Concise over', decimals: 1, metric: ({ t }) => [-t.pooled.outputTokens.changePct] },
+  { file: 'README.md', needle: '{} paired runs, and failed {} of {} checks against {} of {},', decimals: 0,
+    metric: ({ t }) => [t.pooled.pairs, t.pooled.pairs - t.pooled.passed.concise, t.pooled.pairs, t.pooled.pairs - t.pooled.passed.default, t.pooled.pairs] },
+  { file: 'README.md', needle: 'Cost per run fell only {}%. That misses', decimals: 1, metric: ({ t }) => [-t.pooled.cost.changePct] },
+  { file: 'evals/results.md', needle: 'Pairs: {}. Errored runs excluded: {}.\n\n| Measure | Concise | Terse | Change |', decimals: 0, metric: ({ t }) => [t.pooled.pairs, t.pooled.excludedErrorRuns] },
+  { file: 'evals/results.md', needle: '| Output tokens, total | {} | {} | {+}% (95% interval {+}% to {+}%) |\n| Output tokens, median per pair | | | {+}% (95% interval {+}% to {+}%) |\n| Visible answer characters | {} | {} | {+}% |\n| Thinking tokens | {} | {} | {+}% |\n| Cost (USD) | {} | {} | {+}% |\n| Checks passed | {}/{} | {}/{} | |\n\nTerse gave fewer output tokens in {} of {} pairs (range {+}% to {+}%).',
+    decimals: [0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 1],
+    metric: ({ t: { pooled: p } }) => [
+      p.outputTokens.default, p.outputTokens.concise, p.outputTokens.changePct, ...p.outputTokens.intervalPct,
+      p.medianPairChangePct.value, ...p.medianPairChangePct.intervalPct,
+      p.visibleChars.default, p.visibleChars.concise, p.visibleChars.changePct,
+      p.thinkingTokens.default, p.thinkingTokens.concise, p.thinkingTokens.changePct,
+      p.cost.default, p.cost.concise, p.cost.changePct,
+      p.passed.default, p.pairs, p.passed.concise, p.pairs,
+      p.medianPairChangePct.conciseLower, p.pairs, p.medianPairChangePct.min, p.medianPairChangePct.max,
+    ] },
+  ...TASK_IDS.map(id => ({ file: 'evals/results.md', needle: `| ${id} | {+}% | {+}% | {}/{}, {}/{} |`, decimals: [1, 1, 0, 0, 0, 0],
+    metric: ({ t }) => [taskMedian(t.runs[0], id), taskMedian(t.runs[1], id), taskPassed(t.pooled, id).passDefault, taskPassed(t.pooled, id).pairs, taskPassed(t.pooled, id).passConcise, taskPassed(t.pooled, id).pairs] })),
+  ...[0, 1].map(run => ({ file: 'evals/results.md', needle: `| ${run + 1} | {+}% (interval {+}% to {+}%) | {+}% | {} of {} | {}/{}, {}/{} | \${} |`, decimals: [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2],
+    metric: ({ t }) => {
+      const s = t.runs[run]
+      return [s.outputTokens.changePct, ...s.outputTokens.intervalPct, s.medianPairChangePct.value, s.medianPairChangePct.conciseLower, s.pairs,
+        s.passed.default, s.pairs, s.passed.concise, s.pairs, s.cost.default + s.cost.concise]
+    } })),
+  { file: 'evals/results.md', needle: 'The two runs cost ${} together', decimals: 2, metric: ({ t }) => [t.pooled.cost.default + t.pooled.cost.concise] },
+  { file: 'UNVERIFIED.md', needle: '**{+}% in total** against Concise (interval {+}% to {+}%), median per pair {+}% (interval {+}% to {+}%), lower in {} of {} pairs; run 1 gave {+}% and run 2 {+}%',
+    decimals: [1, 1, 1, 1, 1, 1, 0, 0, 1, 1],
+    metric: ({ t }) => [t.pooled.outputTokens.changePct, ...t.pooled.outputTokens.intervalPct, t.pooled.medianPairChangePct.value, ...t.pooled.medianPairChangePct.intervalPct,
+      t.pooled.medianPairChangePct.conciseLower, t.pooled.pairs, t.runs[0].outputTokens.changePct, t.runs[1].outputTokens.changePct] },
+  { file: 'UNVERIFIED.md', needle: 'It failed {} of {} checks against {} of {} for Concise', decimals: 0,
+    metric: ({ t }) => [t.pooled.pairs - t.pooled.passed.concise, t.pooled.pairs, t.pooled.pairs - t.pooled.passed.default, t.pooled.pairs] },
+  { file: 'UNVERIFIED.md', needle: 'Cost per run fell only {}%. The two runs cost ${}', decimals: [1, 2], metric: ({ t }) => [-t.pooled.cost.changePct, t.pooled.cost.default + t.pooled.cost.concise] },
 ]
 
 const loadRows = (root, file) => readFileSync(join(root, file), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
@@ -314,8 +351,10 @@ const check = async ({ root }) => {
   // The measured numbers.
   const rows = RUN_FILES.map(file => loadRows(root, file))
   const summaries = rows.map(summarize)
+  const styleRows = STYLE_RUN_FILES.map(file => loadRows(root, file))
+  const t = { runs: styleRows.map(r => summarize(r, STYLE_ARMS)), pooled: summarize(poolRuns(styleRows), STYLE_ARMS) }
   const files = Object.fromEntries(['README.md', 'evals/results.md', 'UNVERIFIED.md'].map(file => [file, read(file)]))
-  problems.push(...checkNumbers(NUMBER_TABLE, files, { s: summaries, rows }))
+  problems.push(...checkNumbers(NUMBER_TABLE, files, { s: summaries, rows, t }))
 
   // The skill invocation: plugin name plus the skills/ directory name.
   const pluginName = JSON.parse(read('.claude-plugin/plugin.json')).name

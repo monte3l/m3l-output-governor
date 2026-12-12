@@ -31,6 +31,7 @@ export default {
     { glob: "CHANGELOG.md", reason: "release notes live on the GitHub releases page" },
     { glob: ".claude/**", reason: "instructions for coding agents, not reader-facing" },
     { glob: ".groundwork/*.md", reason: "m3l-groundwork adoption and customization reports, a record of the harness setup, not reader-facing" },
+    { glob: "evals/styles/*.md", reason: "output style prompts the P4 eval copies into its scratch repositories, test data, not reader-facing" },
     { glob: "plugin-evals/**", reason: "claude plugin eval prompts and graders, test data, not reader-facing" },
     { glob: ".github/pull_request_template.md", reason: "GitHub pull request form, not reader-facing" },
     { glob: "design/source/**", reason: "vendored m3l-design release, never edited here; the kit and brand book are documented upstream" },

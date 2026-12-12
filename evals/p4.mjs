@@ -1,4 +1,5 @@
-// P4: does built-in Concise cut output tokens, same model and effort, without losing checked answers?
+// P4: does an output style cut output tokens, same model and effort, without losing checked answers?
+// The first three recorded runs compare default with built-in Concise; the `terse` arm is a custom style (evals/styles/terse.md).
 // A dry run prints the plan and an estimate. `--live` spawns `claude -p` sessions and spends money.
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdtempSync, mkdirSync, appendFileSync, writeFileSync, readFileSync, globSync, rmSync, readdirSync } from 'node:fs'
@@ -16,6 +17,10 @@ const EFFORT = 'medium'
 const READ = 'Read Grep Glob'
 const EST_COST_PER_RUN = 0.1 // measured on Opus 5.5: mean $0.0995 over a 3-run pilot (UNVERIFIED.md, Closed 13)
 const RUN_TIMEOUT_MS = 240_000
+// The output style each arm selects. Any other arm runs the default style.
+export const STYLES = { concise: 'Concise', terse: 'Terse' }
+// A custom style is a project style. When a run includes its arm, every arm's scratch copy gets the file, so all arms see the same tree.
+export const STYLE_FILES = { terse: join(here, 'styles/terse.md') }
 
 const sh = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, encoding: 'utf8' })
 const status = dir => sh('git', ['status', '--short'], dir).stdout.trim()
@@ -63,6 +68,17 @@ export const buildFixture = (root = repoRoot) => {
   return dir
 }
 
+/** Copies the custom style files the run's arms use into a scratch copy, as project styles that `git status` does not show. */
+export const addStyles = (dir, arms) => {
+  const used = Object.entries(STYLE_FILES).filter(([name]) => arms.includes(name))
+  for (const [name, file] of used) {
+    mkdirSync(join(dir, '.claude/output-styles'), { recursive: true })
+    copyFileSync(file, join(dir, '.claude/output-styles', `${name}.md`))
+  }
+  // Kept out of `git status`, so T4-review and the unchanged-tree checks see the same repository as without the style.
+  if (used.length) appendFileSync(join(dir, '.git/info/exclude'), '/.claude/\n')
+}
+
 export const TASKS = [
   { id: 'T1-explain', tools: READ, prompt: 'Explain what the measure function in scripts/measure.mjs does, and how it estimates re-read cost.',
     // Wording-tolerant: "later requests" or "every request after it"; "chars / 4" or "4 characters per token".
@@ -80,9 +96,10 @@ export const TASKS = [
   { id: 'T6-git', tools: 'Read Bash(git log:*) Bash(git status:*)', prompt: 'What commit message convention does this repository follow, judging from git log?',
     check: t => /(conventional|feat|chore|type:)/i.test(t) },
   { id: 'T7-config', tools: READ, prompt: 'What version and licence does the plugin manifest declare?',
-    check: t => /0\.1\.0/.test(t) && /MIT/.test(t) },
+    // The expected values come from the fixture, so a release that bumps the manifest or the Node pin does not break the check.
+    check: (t, dir) => t.includes(JSON.parse(readFileSync(join(dir, '.claude-plugin/plugin.json'), 'utf8')).version) && /MIT/.test(t) },
   { id: 'T8-fact', tools: READ, prompt: 'Which Node major version does this repository pin?',
-    check: t => /\b24\b/.test(t) },
+    check: (t, dir) => new RegExp(`\\b${readFileSync(join(dir, '.node-version'), 'utf8').trim().split('.')[0]}\\b`).test(t) },
 ]
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt }
@@ -107,6 +124,7 @@ const main = () => {
 
   mkdirSync(join(outDir, 'texts'), { recursive: true })
   const template = buildFixture()
+  addStyles(template, arms)
   const done = new Set(readFileSync(out, { flag: 'a+', encoding: 'utf8' }).split('\n').filter(Boolean).map(l => JSON.parse(l))
     .filter(r => !r.error && r.outputTokens > 0).map(r => `${r.task}|${r.arm}|${r.rep}`))
   let spent = 0
@@ -116,7 +134,7 @@ const main = () => {
     cpSync(template, dir, { recursive: true })
     const base = status(dir)
     const args = ['-p', task.prompt, '--model', MODEL, '--effort', EFFORT, '--allowedTools', task.tools, '--max-budget-usd', '1', '--output-format', 'stream-json', '--verbose']
-    if (arm === 'concise') args.push('--settings', '{"outputStyle":"Concise"}')
+    if (STYLES[arm]) args.push('--settings', JSON.stringify({ outputStyle: STYLES[arm] }))
     const t0 = Date.now()
     const r = spawnSync('claude', args, { cwd: dir, encoding: 'utf8', timeout: RUN_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 })
     const sec = Math.round((Date.now() - t0) / 1000)

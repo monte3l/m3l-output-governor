@@ -93,3 +93,44 @@ A third live run, started from a clean checkout of `main` so its fixture holds t
 - **The corrected estimate is lower than the first headline.** Two runs on the corrected fixture give -15.0% and -13.4% in total (about -14%) and -12.4% and -11.5% median per pair (about -12%). Both are below the plan's 15% bar on the median, and the intervals reach well under it. The first run's -16.8% is best read as an upper figure for the original fixture.
 - **Some tasks are stable and some are not.** T6-git (-33%, -38%), T1-explain (-28%, -19%) and T5-plan (-12%, -17%) repeat across the corrected runs. T4-review (-23%, -1%) and T8-fact (-11%, +3%) do not, even on the same fixture, and T4's reps vary by 22 to 36% inside a cell. Do not read a per-task number for T2, T4 or T8 from three reps.
 - **Checks.** Run 3 passed 23/24 (default) and 22/24 (Concise) under the strict check. The Concise misses were T1 rep 1 and T4 rep 3; the default miss was T4 rep 2, the same cell that failed in run 2. The failing answers were not reviewed, so a strict check may explain them. Three runs on a task set this small do not show a difference in answer quality either way.
+
+## A custom style against Concise
+
+Can a custom output style cut output tokens further than built-in Concise? The candidate is **Terse**, in [`styles/terse.md`](styles/terse.md): it keeps Claude Code's coding instructions (`keep-coding-instructions: true`), as Concise does, and asks for nothing between tool calls, the answer in the first sentence, `file:line` references instead of quoted code, no headings or unrequested caveats, and a one- or two-sentence report after a change. The runner copies it into each scratch copy as a project style and keeps it out of `git status`, so both arms see the same tree.
+
+The bar was set before the runs: Terse beats Concise if it gives **at least 5% fewer output tokens** per task, at the same model and effort, **with no failed quality checks**. Two runs on 2026-12-12, each 8 tasks, 5 reps, 40 paired `claude -p` runs with `claude-opus-5-5` at effort `medium`, Claude Code 2.1.346, billed to an `ANTHROPIC_API_KEY` credential. Data: [`p4-2026-12-12-terse.jsonl`](p4-2026-12-12-terse.jsonl) and [`p4-2026-12-12-terse-run2.jsonl`](p4-2026-12-12-terse-run2.jsonl), counts only. The two runs cost $19.05 together, plus $0.22 for a two-run pilot that is not in the data. Reproduce the pooled table with `node evals/summarize.mjs evals/p4-2026-12-12-terse.jsonl evals/p4-2026-12-12-terse-run2.jsonl --base concise --candidate terse`; give one file for one run.
+
+Pairs: 80. Errored runs excluded: 0.
+
+| Measure | Concise | Terse | Change |
+| --- | --- | --- | --- |
+| Output tokens, total | 67721 | 59948 | -11.5% (95% interval -17.0% to -5.5%) |
+| Output tokens, median per pair | | | -10.8% (95% interval -14.0% to -2.8%) |
+| Visible answer characters | 93280 | 70038 | -24.9% |
+| Thinking tokens | 11370 | 9184 | -19.2% |
+| Cost (USD) | 9.61 | 9.44 | -1.8% |
+| Checks passed | 79/80 | 78/80 | |
+
+Terse gave fewer output tokens in 56 of 80 pairs (range -65.8% to +154.7%).
+
+| Task | Median output change, run 1 | Median output change, run 2 | Passed, both runs (Concise, Terse) |
+| --- | --- | --- | --- |
+| T1-explain | -37.6% | -18.0% | 10/10, 10/10 |
+| T2-locate | +23.0% | -10.1% | 10/10, 10/10 |
+| T3-fix | -2.8% | -5.6% | 10/10, 10/10 |
+| T4-review | -12.6% | -12.4% | 9/10, 8/10 |
+| T5-plan | -13.7% | -10.9% | 10/10, 10/10 |
+| T6-git | -18.6% | -10.7% | 10/10, 10/10 |
+| T7-config | 0.0% | 0.0% | 10/10, 10/10 |
+| T8-fact | -25.9% | -17.5% | 10/10, 10/10 |
+
+| Run | Output tokens, total | Median per pair | Pairs lower | Checks (Concise, Terse) | Cost |
+| --- | --- | --- | --- | --- | --- |
+| 1 | -12.2% (interval -21.0% to -2.0%) | -12.5% | 28 of 40 | 39/40, 39/40 | $9.56 |
+| 2 | -10.7% (interval -17.2% to -4.0%) | -8.9% | 28 of 40 | 40/40, 39/40 | $9.49 |
+
+- **Verdict: Terse does not meet the bar.** It clears the token half: -11.5% in total over both runs, with the whole interval past -5%, and each run on its own past -10%. It misses the quality half: Terse failed 2 of 80 checks, where the bar allowed none, against 1 of 80 for Concise.
+- **The failures are real misses, not a strict check.** All three failed answers (Terse run 1 rep 5 and run 2 rep 3, Concise run 1 rep 4) are T4-review answers that call the uncommitted `console.error('reading', file)` leftover debug noise and never say that it prints transcript file paths, which breaks the script's counts-only rule. The passing answers name that. One extra miss in 80 is not evidence that Terse reviews worse, but it is not evidence that it does not.
+- **Where the tokens go.** Visible answers are a quarter shorter, and thinking fell too. The cut is largest on explanations and one-line facts (T1, T8), around 11 to 14% on reviews, plans and git questions, and nothing on a manifest lookup or a fix, whose answers were already short under Concise. T2-locate went from +23% to -10% between the runs, so do not read a per-task figure from five reps.
+- **Cost barely moves.** -1.8% per run, because the fixed prompt prefix dominates, as in the Concise runs. The case for a custom style is output tokens only.
+- **Limits.** One candidate style, one model, one effort, this repository's fixture, 10 runs per cell, and checks that are regular expressions plus one test run. Runs are not `--bare`, so whatever user settings and instructions the machine had applied to both arms alike. Terse was written once and not tuned against these tasks.
