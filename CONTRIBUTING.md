@@ -97,6 +97,13 @@ README or `evals/results.md`: the docs check compares them with the code and the
 committed runs, and fails with the name of what drifted. Fix the page, never
 the kit.
 
+## Decision records
+
+Decision records are kept in the owners' private Confluence space, not in this
+repository. The owners edit them there directly, without a pull request, and
+the page history records each change. A pull request that a decision shapes
+says so in its description.
+
 ## Versioning
 
 Releases follow Semantic Versioning, and the contract is defined under
