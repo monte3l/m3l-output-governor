@@ -62,6 +62,11 @@ all listed in `docs.config.mjs` `pages` and left out of the fixture.
 The per-file table (every hook, agent, rule and skill under `.claude/`) is in
 `.claude/rules/harness.md`, which loads when you read or edit anything under `.claude/`.
 
+The five rule files in `.claude/rules/` are `scripts.md`, `harness.md`, `tests.md`,
+`refactoring.md` and `sandbox-tests.md`; `harness.md` says when each one loads. Name a new
+rule file here as well: m3l-groundwork's harness grader looks for `CLAUDE.md` at the
+repository root, so it never checks this file.
+
 `enabledPlugins` in `.claude/settings.json` lists `claude-plugins-official` plugins
 only. The `m3l-*` plugins from the `monte3l` marketplace, this one included, stay out
 of it: each contributor who wants one runs `claude plugin install <name>@monte3l --scope local`,
@@ -79,13 +84,17 @@ as a `!` command in the prompt, which runs without the hooks, for example
 never committed. To avoid it, run `node --test ".claude/tests/*.test.mjs"` before trusting
 a change to a hook or to settings; they would have caught it.
 
-`guard-secret-writes.mjs`, `guard-double-background.mjs`, `guard-git-push-signed.mjs` and
-`require-signoff.sh` are verbatim copies of the org starters in `monte3l/.github` (`blueprint/files/`), as is the push
-guard's helper `lib/signed-range.mjs`. The three `.mjs` guards also exit 2 on a payload that is not a JSON object
+Six hook files are verbatim copies from two sources. `require-signoff.sh` and
+`guard-shared-checkout.mjs` are org starters in `monte3l/.github` (`blueprint/files/`), which
+the template sync refreshes. `guard-secret-writes.mjs`, `guard-double-background.mjs`,
+`guard-git-push-signed.mjs`, `guard-shell-portability.mjs` and the push guard's helper
+`lib/signed-range.mjs` belong to m3l-groundwork (`templates/core/` and the `harness-extras`
+pack), and its `--update` refreshes them, never the template sync (tracker: M3L-315). The four
+groundwork `.mjs` guards also exit 2 on a payload that is not a JSON object
 (`could not read the hook payload; blocking`), because `onFailure` covers a crash and not a
 deliberate `exit 0`. If Claude Code ever stopped sending a JSON object on stdin, every Bash
 call and file write would be refused: recover as above. Do not edit these files here; change
-the starter and let the template sync refresh them.
+the source and let its sync or update refresh them.
 
 Git workflow, enforced by the hooks above and by the `main` ruleset:
 
