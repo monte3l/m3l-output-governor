@@ -23,7 +23,7 @@ files. Ground every finding in `.claude/CLAUDE.md` (the project memory file) and
 ## Budget your turns for reading, not for gates
 
 The gate is `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .`
-and `node design/source/docs-kit/build.mjs --check` (which includes
+and `node tools/ci/check.mjs` (which includes
 `scripts/doc-parity.mjs`), plus a DCO sign-off check. **Do not re-run them when
 the caller says they already ran.** Re-running a suite to confirm a handed-over
 result is the most common way a review burns its budget and returns nothing.

@@ -59,16 +59,15 @@ To run your checkout instead, start a session with `claude --plugin-dir .`.
 
 | When | What runs |
 | --- | --- |
-| Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node design/source/docs-kit/build.mjs --check` |
-| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs gate, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Gitleaks, REUSE, actionlint, zizmor and commit lint run beside it |
+| Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node tools/ci/check.mjs` |
+| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Gitleaks, REUSE, actionlint, zizmor and commit lint run beside it |
 | Never in CI | `node evals/p4.mjs --live` and `claude plugin eval`, because they are billed |
 
 ## Dependencies
 
 The plugin and its scripts use no package. The only packages are the CI tools in
-`tools/ci/` (the pinned Claude Code), `tools/deploy/` (the
-pinned wrangler) and `tools/fuzz/` (the pinned fast-check for the property
-tests), each pinned by a committed lockfile and installed with `npm ci`.
+`tools/ci/` (the pinned Claude Code) and `tools/fuzz/` (the pinned
+fast-check for the property tests), each pinned by a committed lockfile and installed with `npm ci`.
 Every GitHub Action is pinned by commit SHA, and a repository setting allows only
 a short list of them. Dependabot proposes bumps weekly after a cooldown, and
 Dependency Review fails a pull request that adds a high-severity vulnerability or
@@ -81,7 +80,7 @@ because the no-dependency rule is part of why the plugin is safe to install.
 1. Branch off `main` as `feat/<slug>` or `fix/<slug>`.
 2. Run the checks before pushing: `node --test "tests/*.test.mjs"`,
    `claude plugin validate --strict .` and
-   `node design/source/docs-kit/build.mjs --check`.
+   `node tools/ci/check.mjs`.
 3. Add or update tests for every major change, and a regression test for a fix.
    The coverage gate fails below 80%. A change to
    `scripts/measure.mjs` output also updates the README tables.
@@ -91,11 +90,11 @@ because the no-dependency rule is part of why the plugin is safe to install.
 Markdown here follows m3l-design: bold, never italics, and tables for tabular
 data.
 
-The documentation site is built from the Markdown in this repository. A change
-to a flag, a default, an output field or a measured number also updates the
-README or `evals/results.md`: the docs check compares them with the code and the
-committed runs, and fails with the name of what drifted. Fix the page, never
-the kit.
+The documentation is the Markdown in this repository, which GitHub renders. A
+change to a flag, a default, an output field or a measured number also updates
+the README or `evals/results.md`: the docs check (`node tools/ci/check.mjs`)
+compares them with the code and the committed runs, and fails with the name of
+what drifted. Fix the page, never the check.
 
 ## Decision records
 

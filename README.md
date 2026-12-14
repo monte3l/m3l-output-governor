@@ -219,8 +219,7 @@ node --test "tests/*.test.mjs"                    # unit tests
 node --test --experimental-test-coverage --test-coverage-include="scripts/**" --test-coverage-include="evals/**" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 "tests/*.test.mjs"   # the same, with the coverage gate CI enforces
 npm ci --prefix tools/fuzz --ignore-scripts && node --test "tools/fuzz/*.test.js"   # fast-check property tests of measure.mjs
 claude plugin validate --strict .                 # manifest (CI uses the version pinned in tools/ci)
-node design/source/docs-kit/build.mjs --check     # docs site gate: links, page coverage, design checksums, doc-versus-code parity
-node design/source/docs-kit/build.mjs --out _site # build the docs site locally
+node tools/ci/check.mjs                           # docs check: doc-versus-code parity, Markdown links and style, design checksums
 node scripts/doc-parity.mjs                       # only the doc-versus-code parity checks
 node evals/summarize.mjs evals/p4-2026-10-19.jsonl   # reproduce the P4 table, free (also the -run2 and -run3 files)
 node evals/summarize.mjs evals/p4-2026-12-12-terse.jsonl evals/p4-2026-12-12-terse-run2.jsonl --base concise --candidate terse   # Terse against Concise, both runs pooled
@@ -257,9 +256,6 @@ repeated calls, answer length, pass, error).
 
 ### Project docs
 
-- [Documentation site](https://output-governor.monte3l.com) -- these pages,
-  built from the repository's Markdown. A page is on it only if it is listed in
-  `docs.config.mjs`.
 - [`evals/results.md`](evals/results.md) -- the three recorded Concise-style
   runs, the two Terse-against-Concise runs, and their limits.
 - [`UNVERIFIED.md`](UNVERIFIED.md) -- what was confirmed by a live check, and

@@ -2,9 +2,8 @@
 // output field paths, the p4.mjs flags and defaults, the task and row-field counts, the skill invocation,
 // and every measured number the README and evals/results.md quote from the committed P4 runs.
 //
-// The docs kit runs this as a parity module (docs.config.mjs `parity`), so `node
-// design/source/docs-kit/build.mjs --check` covers it. Standalone: `node scripts/doc-parity.mjs`
-// prints ok or the drift and exits 1. Numbers are recomputed from evals/p4-2026-10-19*.jsonl with
+// `node tools/ci/check.mjs` runs this as a parity module (its `PARITY` list). Standalone:
+// `node scripts/doc-parity.mjs` prints ok or the drift and exits 1. Numbers are recomputed from evals/p4-2026-10-19*.jsonl with
 // evals/summarize.mjs; nothing here spawns a live eval (the p4.mjs dry run is the only child process).
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { assertSame, assertSameSet, codeSpans, section, tableColumn } from '../design/source/docs-kit/lib/parity.mjs'
+import { assertSame, assertSameSet, codeSpans, section, tableColumn } from '../tools/ci/lib/parity.mjs'
 import { TASKS } from '../evals/p4.mjs'
 import { pairUp, poolRuns, summarize } from '../evals/summarize.mjs'
 import { DEFAULT_GATE_CHARS, measure } from './measure.mjs'

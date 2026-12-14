@@ -57,13 +57,12 @@ Match the failing workflow and job, then reproduce locally:
 
 | Workflow / job | Local repro |
 | --- | --- |
-| `verify.yml` / `checks` | `node --test "tests/*.test.mjs"` and `node design/source/docs-kit/build.mjs --check` |
+| `verify.yml` / `checks` | `node --test "tests/*.test.mjs"` and `node tools/ci/check.mjs` |
 | `verify.yml` / `plugin` | `npm ci --prefix tools/ci`, put `tools/ci/node_modules/.bin` first on `PATH`, then `claude plugin validate --strict .` |
 | `verify.yml` / `dco` | `git log --format='%h %an <%ae> %(trailers:key=Signed-off-by)' origin/main..HEAD`; fix with `git commit --amend -s` or `git rebase --signoff origin/main` |
 | `verify.yml` / `verify` | Aggregate job; it fails when a lane above failed, so triage that lane |
 | `reuse.yml` | `reuse lint` |
 | `workflow-lint.yml` | `actionlint` and `zizmor .github/workflows` |
-| `docs.yml`, `docs-live.yml` | `node design/source/docs-kit/build.mjs --check`; for the live check, see the workflow log |
 | `gitleaks.yml`, `dependency-review.yml`, `scorecard.yml` | No local repro; read the log for the flagged secret, dependency or check |
 
 Only `verify` is documented as a required check. The docs-parity failures

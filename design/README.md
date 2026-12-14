@@ -1,9 +1,9 @@
 # design/ -- m3l-design, vendored
 
 This directory is m3l-output-governor's copy of **m3l-design**, the shared
-design system for everything published under the `monte3l` GitHub org. It
-styles the docs site at
-[output-governor.monte3l.com](https://output-governor.monte3l.com).
+design system for everything published under the `monte3l` GitHub org. The
+repository no longer publishes a docs site, so the copy now sets the Markdown
+rules below and is checked against its `SHA256SUMS`.
 
 - **Source:** [github.com/monte3l/m3l-design](https://github.com/monte3l/m3l-design)
 - **Version copied:** `v1.7.0`
@@ -34,7 +34,7 @@ never touches this README's text.
 | `source/foundations/contrast.md` | Every text and UI pairing per theme, all passing WCAG 2.2 AA |
 | `source/fonts/` | Atkinson Hyperlegible Next and Mono, variable weight 200-800, under OFL-1.1 (see `source/licenses/`) |
 | `source/brand-book.md` | The full design brief: personality, colour, type, shape, motion, accessibility, governance |
-| `source/docs-kit/` | The docs site builder and its gates. Its README documents the config and the checks |
+| `source/docs-kit/` | The docs site builder and its gates. Nothing here runs it since the site was retired |
 
 ## `tokens.css` is vendored too
 
@@ -42,17 +42,9 @@ never touches this README's text.
 properties (by `prefers-color-scheme` and by an explicit `data-theme`), the
 non-colour scale, the `@font-face` rules and one class per type style.
 
-`design/SHA256SUMS` covers `source/` and `tokens.css`. The docs kit's
-`--check` and the `verify` workflow both verify it, so a hand edit fails.
+`design/SHA256SUMS` covers `source/` and `tokens.css`. `node tools/ci/check.mjs`
+verifies it in the `verify` workflow, so a hand edit fails.
 Change the files upstream.
-
-## The docs site
-
-`docs.config.mjs` lists the pages. A page is on the site only if it is in
-`pages`, and every other tracked Markdown file must be in `exclude` with a
-reason. The page shell is the kit's own `site.css`. This repository keeps no
-`design/local/` overrides; if one is ever needed, the kit's Local CSS gate
-holds it to `var(--token)` values only.
 
 ## Markdown rules
 

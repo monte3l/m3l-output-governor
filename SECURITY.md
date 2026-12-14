@@ -75,7 +75,7 @@ its Security tab. None has been published so far.
 | Tool | What it checks | Threshold |
 | --- | --- | --- |
 | Dependency Review (`dependency-review.yml`) | Dependencies a pull request adds or changes: known vulnerabilities and licenses | Fails the pull request on a `high` or `critical` vulnerability, or a license outside the allow list |
-| Dependabot | Pinned Actions and the CI tools in `tools/ci/`, `tools/deploy/` and `tools/fuzz/` | A bump arrives as a pull request after a cooldown. A `critical` or `high` advisory is merged as soon as its checks pass |
+| Dependabot | Pinned Actions and the CI tools in `tools/ci/` and `tools/fuzz/` | A bump arrives as a pull request after a cooldown. A `critical` or `high` advisory is merged as soon as its checks pass |
 | CodeQL (default setup) | Static analysis of the JavaScript and the workflows, on every push and pull request | A required check, so a finding blocks the merge |
 | zizmor and actionlint | The workflows | Fail the `workflow-lint` check |
 | fast-check property tests (`tools/fuzz/`, the `fuzz` lane of `verify.yml`) | `scripts/measure.mjs` on generated transcripts, malformed ones included: it never throws and reports only finite counts, its exact totals match the usage it was given, no transcript text reaches the report, and the Bash gate counts exactly the results at or over it | Part of the required `verify` check, so a failing property blocks the merge. A failure prints the seed and the shrunk counterexample to replay it |
@@ -114,7 +114,7 @@ credentials the repository's automation uses.
 | Secret | Scope | Reaches |
 | --- | --- | --- |
 | `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, used by the token jobs of the release workflow | A GitHub App, installed in every organization repository, that opens the release pull request, creates the tag and publishes the release |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The `docs-cloudflare` environment, used by the deploy job of `docs.yml` | Deploys the static docs site |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The `docs-cloudflare` environment. No workflow reads them since this repository stopped publishing a docs site (tracker: M3L-298) | Nothing here. They are deleted with the environment |
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, used by `environments.yml` | A GitHub App that deletes stale deployment environments |
 | `GITLEAKS_LICENSE` | Organization secret shared with this repository | A free license for the Gitleaks action. It reads nothing in the repository |
 
@@ -131,12 +131,12 @@ Gitleaks refuse a commit that contains one.
 pull request workflow gets none, except the Gitleaks license. Only the two
 organization owners can read or change a secret.
 
-**Rotating.** Each GitHub App's private key and the Cloudflare token are rotated at
+**Rotating.** Each GitHub App's private key is rotated at
 least once a year, and the Gitleaks license is renewed annually. The old value
 is revoked when the new one is in place. GitHub shows no expiry date for the App
 keys, so they are rotated by hand, with `bin/env-secrets.sh set NAME` in
 `monte3l/.github`, which writes a key to the environment of every repository that
-has one. The App keys and the Cloudflare token were
+has one. The App keys were
 last rotated on 2026-12-01 and are next due on 2027-12-01.
 
 **If one is exposed.** The owner revokes it at once, rotates it, checks the

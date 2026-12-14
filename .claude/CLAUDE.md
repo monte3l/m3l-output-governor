@@ -20,9 +20,8 @@ sessions, Bash results of 8,000 characters or more carried about 2% of billed in
 `scripts/measure.mjs` on a workload that clears 10% at the planned gate.
 
 There is no package.json at the repository root, no build and no runtime dependency (the only
-`package.json` files are in `tools/ci/`, which pins the Claude Code that CI uses,
-`tools/deploy/`, which pins the wrangler that deploys the docs site, and `tools/fuzz/`,
-which pins fast-check for the property tests).
+`package.json` files are in `tools/ci/`, which pins the Claude Code that CI uses, and
+`tools/fuzz/`, which pins fast-check for the property tests).
 Scripts are plain Node `.mjs`. The README is the user-facing spec.
 `UNVERIFIED.md` records what was confirmed by a live check and what is open.
 
@@ -35,8 +34,7 @@ Scripts are plain Node `.mjs`. The README is the user-facing spec.
 | `npm ci --prefix tools/fuzz --ignore-scripts`, then `node --test "tools/fuzz/*.test.js"` | The fast-check property tests of `measure.mjs`, the `fuzz` lane of `verify.yml`. `.js`, not `.mjs`, because OpenSSF Scorecard's Fuzzing check scans only `*.js` for the import. A failure prints the seed and the shrunk counterexample |
 | `claude plugin validate --strict .` | Checks the plugin manifest. CI runs the Claude Code version pinned in `tools/ci/` (`npm ci --prefix tools/ci`, then put its `node_modules/.bin` first on `PATH`) |
 | `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor` | The org's plugin metadata check, which `verify.yml` runs in the `plugin` lane: `description` in `.claude-plugin/plugin.json` equals the GitHub repository description, and `keywords`, if set, equal its topics. Needs `gh` signed in. It compares with the live repository, so change the GitHub setting first (`gh repo edit`), then the manifest. It lives in `tools/ci/`, not `bin/`, because a plugin's top-level `bin/` goes on the `PATH` of every user's Bash tool |
-| `node design/source/docs-kit/build.mjs --check` | The docs site gate (writes nothing): links, every tracked `*.md` is a page or excluded with a reason, `design/SHA256SUMS`, the `design/local/` CSS rule, and `scripts/doc-parity.mjs`. CI runs it in `verify.yml` |
-| `node design/source/docs-kit/build.mjs --out _site` | Builds the site locally. `_site/` is gitignored |
+| `node tools/ci/check.mjs` | The docs check (writes nothing): `scripts/doc-parity.mjs`, relative links and anchors in every Markdown file, no italics, no open fences, at most two alerts in a row, and `design/SHA256SUMS`. CI runs it in `verify.yml`. There is no docs site any more (tracker: M3L-298) |
 | `node scripts/doc-parity.mjs` | Only the doc-versus-code parity checks. Prints `ok` or each drift, exit 1 on drift |
 | `node scripts/measure.mjs [--gate <chars>] [--project] <transcript.jsonl or directory…>` | Token baseline from session transcripts. `--project` means the current directory's transcript folder. Prints counts only |
 | `node evals/summarize.mjs <results.jsonl>... [--base <arm> --candidate <arm>]` | Prints the P4 table from result rows, pooling several files. Free, deterministic (seeded bootstrap). `--base concise --candidate terse` for the custom style runs |
@@ -51,13 +49,12 @@ The per-file table and the constraints that are not obvious from one file are in
 
 ## Harness
 
-Everything here lives under `.claude/`, which `evals/p4.mjs` (`EXCLUDED`) and
-`docs.config.mjs` (`exclude`) both leave out, so none of it changes what a live eval
-run sees or fails the docs check. There is no root `bin/` or `CLAUDE.md`: a
+Everything here lives under `.claude/`, which `evals/p4.mjs` (`EXCLUDED`) leaves out,
+so none of it changes what a live eval run sees. There is no root `bin/` or `CLAUDE.md`: a
 root `CLAUDE.md` fails `claude plugin validate --strict .`, and `bin/` is not excluded
 from the eval fixture. Put harness files under `.claude/`, never beside it. The root
 `docs/` holds reader-facing pages (governance, roadmap, architecture, assurance case),
-all listed in `docs.config.mjs` `pages` and left out of the fixture.
+left out of the fixture.
 
 The per-file table (every hook, agent, rule and skill under `.claude/`) is in
 `.claude/rules/harness.md`, which loads when you read or edit anything under `.claude/`.
@@ -126,24 +123,24 @@ Git workflow, enforced by the hooks above and by the `main` ruleset:
   and `design/SHA256SUMS` are a verbatim copy: never hand-edit them. Move to a
   newer release with `bin/sync-design.sh vX.Y.Z <repo>` from an `m3l-design`
   checkout, and never add a live `@monte3l/m3l-design` dependency.
-- **The docs site** (`output-governor.monte3l.com`) is built by the vendored kit
-  from `docs.config.mjs`. A page is on the site only if it is in `pages`; every
-  other tracked `*.md` must be in `exclude` with a reason, or `--check` fails.
-  **Fix the source page, never the kit** (a kit bug goes to `m3l-design`). The
-  kit renders h1 to h3, tables, fenced code, lists, blockquotes and alerts,
-  footnotes and images, with no raw HTML and no italics.
-- `skills/measure/SKILL.md` is a site page ("Measure skill prompt"). The kit drops its
-  YAML frontmatter, and `scripts/doc-parity.mjs` still reads the file itself.
+- **The docs are the Markdown in this repository**, which GitHub renders; there is
+  no docs site. `node tools/ci/check.mjs` checks every tracked Markdown file outside
+  `design/source/`. **Fix the page, never the check.** Italics are allowed only in
+  the paths `ITALICS_ALLOWED` in `tools/ci/check.mjs` lists.
+- `tools/ci/lib/markdown-checks.mjs` is a copy of monte3l/.github's
+  `bin/lib/markdown-checks.mjs`, with a private-use character in place of a NUL
+  sentinel; `tools/ci/lib/parity.mjs` is a copy of the docs kit's parity helpers. A
+  fix upstream belongs here too.
 - When you change a flag, a default, an output field or a quoted number, update
   the README (or `evals/results.md`) in the same commit. `doc-parity.mjs` names
   what drifted. A quoted number that comes from the committed runs belongs in
   `NUMBER_TABLE`; one that does not (the author's 36% thinking share, the 2%,
   2.4% and 3.7% baselines, the 359 sessions, post hoc re-scoring) cannot be derived and
   stays hand-kept.
-- `tests/doc-parity.test.mjs`, `scripts/doc-parity.mjs`, `docs.config.mjs`,
-  `design/source`, `docs/`, `plugin-evals/` and `tools/fuzz/` are left out of the P4 fixture
-  (`EXCLUDED` in `evals/p4.mjs`), so a docs-site file or a plugin-eval case
-  never changes what a live run sees.
+- `tests/doc-parity.test.mjs`, `tests/check.test.mjs`, `scripts/doc-parity.mjs`,
+  `tools/ci/check.mjs`, `tools/ci/lib/`, `design/source`, `docs/`, `plugin-evals/` and
+  `tools/fuzz/` are left out of the P4 fixture (`EXCLUDED` in `evals/p4.mjs`), so a
+  docs-check file or a plugin-eval case never changes what a live run sees.
 - `reuse.yml` checks licensing against `REUSE.toml`, which covers `**` as MIT, so new
   files need no SPDX header. A third-party file needs its own annotation there.
 - Bold, never italics or underlines; a GitHub alert matched to severity, at most

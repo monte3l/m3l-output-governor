@@ -19,8 +19,7 @@ credentials. The architecture is in [Architecture](architecture.md).
 - The user's credentials and money, which `evals/p4.mjs --live` can spend.
 - The plugin's supply chain: the release tag, the catalog pin and the CI that
   builds and publishes the release.
-- The repository settings, the release GitHub App credentials and the
-  Cloudflare token for the docs site.
+- The repository settings and the release GitHub App credentials.
 
 **Actors and threats considered:**
 
