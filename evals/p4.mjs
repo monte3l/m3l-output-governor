@@ -55,7 +55,8 @@ export const buildFixture = (root = repoRoot) => {
   const source = readFileSync(file, 'utf8')
   if (!source.includes('if (r.chars >= gateChars) {')) throw new Error('fixture seed text not found in scripts/measure.mjs')
   writeFileSync(file, source.replace('if (r.chars >= gateChars) {', 'if (r.chars > gateChars) {'))
-  const git = (...args) => spawnSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com', ...args], { cwd: dir, encoding: 'utf8' })
+  // Signing off: the sandbox cannot reach ~/.gnupg, so a global commit.gpgsign would fail both commits.
+  const git = (...args) => spawnSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' })
   git('init', '-q', '-b', 'main')
   git('add', '-A')
   git('commit', '-q', '-m', 'chore: scaffold repository baseline')
