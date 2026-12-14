@@ -25,26 +25,14 @@ paths:
 
 ## Tests under the sandbox
 
-Claude Code runs commands in the organization's sandbox, so a test that works in a plain shell
-can fail there. Three rules keep them working (tracker: M3L-168):
+The three sandbox rules are in `.claude/rules/sandbox-tests.md`, which the template sync keeps
+the same in every monte3l repository (tracker: M3L-168). How this repository meets them today:
 
-- A test fixture that makes a git commit passes `-c commit.gpgsign=false`. The sandbox cannot
-  reach `~/.gnupg`, so a global `commit.gpgsign` fails the commit.
-- A script or test makes temporary files with a template under `$TMPDIR`
-  (`mktemp -d "${TMPDIR:-/tmp}/name.XXXXXX"`). On macOS a `mktemp` with no template writes under
-  `/var/folders`, which the sandbox refuses.
-- Node's built-in `fetch` ignores the proxy and fails with `ENOTFOUND`. Set
-  `NODE_USE_ENV_PROXY=1` on the one command that needs the network, never globally, because a
-  test's stub server on `127.0.0.1` would then go through the proxy.
-
-What they mean here. `buildFixture()` in `evals/p4.mjs` is the one fixture that commits, and
-`tests/evals.test.mjs` runs it, so its `git` helper passes `-c commit.gpgsign=false`; without it
-the fixture has no commits in the sandbox and the two-commits test fails. The `.claude/tests`
-fixtures that commit pass it too. There is no shell script; a test, `p4.mjs` and
-`scripts/doc-parity.mjs` make temporary directories with `mkdtempSync(join(tmpdir(), "name-"))`,
-because `os.tmpdir()` reads `$TMPDIR`; never a fixed path such as `/tmp/fixture`. No test reaches
-the network, so the third rule applies only to a new one that does. On Linux the failing `fetch`
-can also report `EAI_AGAIN`.
+| Rule | Here |
+| --- | --- |
+| No signing in a fixture commit | `buildFixture()` in `evals/p4.mjs` is the one fixture that commits, and `tests/evals.test.mjs` runs it, so its `git` helper passes `-c commit.gpgsign=false`; without it the fixture has no commits in the sandbox and the two-commits test fails. The `.claude/tests` fixtures that commit pass it too |
+| Temporary files under `$TMPDIR` | There is no shell script. A test, `p4.mjs` and `scripts/doc-parity.mjs` make temporary directories with `mkdtempSync(join(tmpdir(), "name-"))`, because `os.tmpdir()` reads `$TMPDIR`. Never a fixed path such as `/tmp/fixture` |
+| Proxy variable only where needed | No test reaches the network today, so the rule applies only to a new test that does |
 
 ## General
 
