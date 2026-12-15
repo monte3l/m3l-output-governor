@@ -42,7 +42,7 @@ These are the commands CI's `verify` runs:
 ```bash
 node --test "tests/*.test.mjs"          # a bare tests/ directory fails on Node 24
 claude plugin validate --strict .
-node design/source/docs-kit/build.mjs --check
+node tools/ci/check.mjs
 command -v reuse >/dev/null && reuse lint   # only if reuse is installed
 ```
 

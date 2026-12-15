@@ -20,8 +20,8 @@ always held for a human look, checks or no checks.
 
 - **Ecosystems** (`.github/dependabot.yml`): `github-actions` at `/` (weekly,
   7-day cooldown), `npm` for `/tools/ci` (pins
-  `@anthropic-ai/claude-code`) and `npm` for `/tools/deploy` (pins
-  wrangler), both with a 1-day cooldown. All use the `ci` commit prefix, so
+  `@anthropic-ai/claude-code`) and `npm` for `/tools/fuzz` (pins
+  fast-check), both with a 1-day cooldown. All use the `ci` commit prefix, so
   titles read `ci: bump <package> from <old> to <new>`.
 - **A `ci-tools` bump changes the Claude Code version CI validates against**
   (`claude plugin validate --strict .`). Even at patch/minor, tell the user to
@@ -29,8 +29,6 @@ always held for a human look, checks or no checks.
 - **A `github-actions` bump must keep the full commit SHA pin with its version
   comment** (`uses: owner/repo@<sha> # vX`). Check the diff; `workflow-lint`
   (actionlint + zizmor) is the backstop. A tag-only pin is a hold.
-- **A `deploy-tools` bump** changes how the docs site is published; note it, and
-  mention that its `overrides` (undici, sharp) may need review.
 - **Required check** is `verify` (aggregate of `checks`, `plugin`, `dco`). Other
   workflows (`dependency-review`, `reuse`, `gitleaks`, `workflow-lint`) also
   appear in the rollup and count toward red/green.

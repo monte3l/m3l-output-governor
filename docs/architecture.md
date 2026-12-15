@@ -70,5 +70,4 @@ is a dry run. Exit code 3 means it stopped at the first error row.
 
 **Interface 5: distribution.** The plugin is installed from the
 `monte3l/m3l-plugins` catalog, which pins a release tag and commit over HTTPS.
-The docs site at `output-governor.monte3l.com` is static HTML deployed to
-Cloudflare Workers Static Assets.
+The documentation is the Markdown in this repository, which GitHub renders.

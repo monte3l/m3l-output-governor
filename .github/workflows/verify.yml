@@ -6,8 +6,8 @@ name: Verify
 # ruleset lists `verify`, so keep the job name of the last job below.
 #
 # Lanes are separate jobs, never a matrix, so a failure names its concern:
-# `checks` (tests, the harness tests and the docs kit, no npm packages),
-# `node-lts-1` and `node-lts-2` (the tests and the docs kit on Node's
+# `checks` (tests, the harness tests and the docs check, no npm packages),
+# `node-lts-1` and `node-lts-2` (the tests and the docs check on Node's
 # Maintenance lines, see "Node LTS policy" in the org blueprint),
 # `fuzz` (fast-check property tests), `plugin` (Claude Code), `dco`.
 #
@@ -17,7 +17,7 @@ name: Verify
 # install script runs (it fetches the native binary), so every lane holds
 # read-only permissions and no repository secrets (the metadata check gets
 # the read-only GITHUB_TOKEN after npm ci). `claude plugin validate` runs without
-# an API key. The docs kit's `--check` needs only Node and git. The live eval
+# an API key. The docs check (`tools/ci/check.mjs`) needs only Node and git. The live eval
 # (`evals/p4.mjs --live`) needs a key and is deliberately never run in CI.
 on:
   push:
@@ -73,17 +73,18 @@ jobs:
       # .claude/ out, so they never show up there as a second failing test.
       - run: node --test ".claude/tests/*.test.mjs"
 
-      # The docs site gate: links, page coverage, design/SHA256SUMS, the local
-      # CSS rule, and scripts/doc-parity.mjs (README and results against the
-      # code and the committed eval runs). Writes nothing.
-      - run: node design/source/docs-kit/build.mjs --check
+      # The docs check: scripts/doc-parity.mjs (README and results against the
+      # code and the committed eval runs), the Markdown's links, anchors,
+      # emphasis, fences and alerts, and design/SHA256SUMS. No site is built:
+      # this repository no longer publishes one (M3L-298). Writes nothing.
+      - run: node tools/ci/check.mjs
 
   # The Maintenance lanes: separate jobs, never a matrix, and `lts/-K` rather
   # than a number because the org's `Node pin` item refuses a number after
   # `node-version:`. `lts/-1` is Node 24 and `lts/-2` is Node 22 (end of life
   # 2027-04-30; delete its lane and drop it from `needs` then). They run what a
   # user runs outside the skill, `scripts/measure.mjs` and the evals, through
-  # their tests, and the docs kit. The harness tests are left out: they cover
+  # their tests, and the docs check. The harness tests are left out: they cover
   # this repository's own Claude Code hooks, which need a recent Node. The
   # alias is the newest release of each line, so these lanes do not test the
   # oldest 22 (the tests pass from 22.0.0, checked by hand).
@@ -99,7 +100,7 @@ jobs:
         with:
           node-version: lts/-1
       - run: node --test "tests/*.test.mjs"
-      - run: node design/source/docs-kit/build.mjs --check
+      - run: node tools/ci/check.mjs
 
   node-lts-2:
     name: Verify (Node 22, Maintenance LTS)
@@ -113,7 +114,7 @@ jobs:
         with:
           node-version: lts/-2
       - run: node --test "tests/*.test.mjs"
-      - run: node design/source/docs-kit/build.mjs --check
+      - run: node tools/ci/check.mjs
 
   # Property-based fuzz tests of scripts/measure.mjs with fast-check, pinned
   # by tools/fuzz/'s committed lockfile. They are `.js` because OpenSSF

@@ -6,8 +6,6 @@ tmp/
 evals/.results/
 plugin-evals/results/
 tools/ci/node_modules/
-_site/
-tools/deploy/node_modules/
 tools/fuzz/node_modules/
 .groundwork/*
 !.groundwork/adoption-report.md

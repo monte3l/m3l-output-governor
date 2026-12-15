@@ -31,7 +31,7 @@ It is not feature, performance, or behavior work — those are separate commits.
 - **The invariants survive a refactor unchanged:** counts-only output, exact
   versus estimated labels, one count per assistant message, dry-run-by-default
   eval, `NODE_TEST_CONTEXT` stripped for child `node --test`. Re-run
-  `node design/source/docs-kit/build.mjs --check` (it includes doc-parity) when
+  `node tools/ci/check.mjs` (it includes doc-parity) when
   `scripts/` or `evals/` change; never touch `design/source/`.
 - **Tests are production code:** rename a test when its behavior is renamed,
   delete tests that no longer assert a contract, refactor a shared fixture once,
