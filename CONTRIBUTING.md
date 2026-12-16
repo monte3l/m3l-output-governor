@@ -116,12 +116,13 @@ releases), so review the release pull request before you merge it.
 
 1. Write Conventional Commits. `fix:` is a patch, `feat:` a minor, and `!` or a
    `BREAKING CHANGE:` footer a major. The `Commit lint` check fails a pull
-   request whose title or commits do not parse. Merge with a merge commit, never
-   a squash, so every commit reaches the release notes.
+   request whose title or commits do not parse. The `main` merge queue squashes
+   each pull request into one commit named after its title, so the title is
+   what reaches the release notes and sets the version bump.
 2. On every merge to `main`, the `Release` workflow opens or updates one release
    pull request. It bumps `version` in `.claude-plugin/plugin.json` and writes
-   the new section of `CHANGELOG.md`. Review both, then merge it with a merge
-   commit.
+   the new section of `CHANGELOG.md`. Review both, then add it to the merge
+   queue like any other pull request.
 3. Merging it tags `m3l-output-governor--vX.Y.Z` and creates the GitHub release
    as a draft with that changelog section as its notes. The workflow then
    attests and publishes it. Nothing is tagged by hand.
