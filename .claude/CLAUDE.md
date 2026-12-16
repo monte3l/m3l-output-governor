@@ -1,152 +1,178 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+<!-- The sections follow blueprint/claude-md-reference.md in monte3l/.github, which says when each
+one earns its lines. Claude Code strips these comments, so they cost no context. -->
 
-**This file lives in `.claude/`, not the repository root.** The repository root is the plugin root, and `claude plugin validate --strict .` fails on a `CLAUDE.md` there.
+m3l-output-governor is a Claude Code plugin that lowers the token cost of Claude Code's output side
+without lowering the quality of the work. It does that by measurement: `scripts/measure.mjs` reads
+session transcripts and reports where tokens go, and `evals/` holds recorded paired comparisons of
+output styles, so the official levers (effort, a concise output style, subagents) are chosen from
+data. It is a separate project from m3l-prompt-optimizer, which rewrites typed prompts.
 
-## What this is
+The README is the user-facing spec. `UNVERIFIED.md` records what a live check confirmed and what is
+still open.
 
-A Claude Code plugin that lowers the token cost of Claude Code's output side
-without lowering the quality of the work. Today it does that by measurement
-and one recorded eval: `scripts/measure.mjs` reads session transcripts and reports
-where tokens go, and `evals/` holds a paired comparison of the built-in Concise
-style, so the official levers (effort, a concise output style, subagents) are
-chosen from data. It is a separate project from m3l-prompt-optimizer, which
-rewrites typed prompts.
+## Tech stack
 
-A tool-result shrinking hook was designed and **rejected**: over 359 real
-sessions, Bash results of 8,000 characters or more carried about 2% of billed input
-(`UNVERIFIED.md`, Closed item 2; re-measured with subagent transcripts in item 18: 2.4%; on transcripts after 2.1.307 in item 28: 3.7%). Do not rebuild it without rerunning
-`scripts/measure.mjs` on a workload that clears 10% at the planned gate.
+- Plain Node ES modules (`.mjs`), with no build and no runtime dependency. `.node-version` is the
+  authority for development and CI. CI also runs the unit tests on the two older LTS lines.
+- There is no `package.json` at the root. The only two pin CI tools: Claude Code in `tools/ci/` and
+  fast-check in `tools/fuzz/`.
 
-There is no package.json at the repository root, no build and no runtime dependency (the only
-`package.json` files are in `tools/ci/`, which pins the Claude Code that CI uses, and
-`tools/fuzz/`, which pins fast-check for the property tests).
-Scripts are plain Node `.mjs`. The README is the user-facing spec.
-`UNVERIFIED.md` records what was confirmed by a live check and what is open.
+## Environment setup
+
+```bash
+npm ci --prefix tools/fuzz --ignore-scripts   # fast-check, for the property tests
+npm ci --prefix tools/ci                      # the Claude Code version CI uses; put its node_modules/.bin first on PATH
+```
+
+`enabledPlugins` in `.claude/settings.json` lists `claude-plugins-official` plugins only. The
+`m3l-*` plugins from the `monte3l` marketplace, this one included, stay out of it: each contributor
+who wants one runs `claude plugin install <name>@monte3l --scope local`, which enables it in the
+uncommitted `.claude/settings.local.json` for that clone only.
 
 ## Commands
 
-| Command | What it does |
+There is no single check command. The first table is the full check, in order. Run all of it before a
+pull request, and all of it must pass.
+
+| Check | Command |
 | --- | --- |
-| `node --test "tests/*.test.mjs"` | Runs the unit tests. Pass a file path to run one |
-| `node --test --experimental-test-coverage --test-coverage-include="scripts/**" --test-coverage-include="evals/**" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 "tests/*.test.mjs"` | The unit tests with the 80% coverage gate that `verify.yml` enforces (OpenSSF Silver). It measures about 90% lines today. CI also runs `editorconfig-checker -disable-indent-size` over tracked files, skipping `design/source/`, `design/tokens.css`, `design/SHA256SUMS`, `LICENSES/`, `*.jsonl` and lockfiles |
-| `npm ci --prefix tools/fuzz --ignore-scripts`, then `node --test "tools/fuzz/*.test.js"` | The fast-check property tests of `measure.mjs`, the `fuzz` lane of `verify.yml`. `.js`, not `.mjs`, because OpenSSF Scorecard's Fuzzing check scans only `*.js` for the import. A failure prints the seed and the shrunk counterexample |
-| `claude plugin validate --strict .` | Checks the plugin manifest. CI runs the Claude Code version pinned in `tools/ci/` (`npm ci --prefix tools/ci`, then put its `node_modules/.bin` first on `PATH`) |
-| `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor` | The org's plugin metadata check, which `verify.yml` runs in the `plugin` lane: `description` in `.claude-plugin/plugin.json` equals the GitHub repository description, and `keywords`, if set, equal its topics. Needs `gh` signed in. It compares with the live repository, so change the GitHub setting first (`gh repo edit`), then the manifest. It lives in `tools/ci/`, not `bin/`, because a plugin's top-level `bin/` goes on the `PATH` of every user's Bash tool |
-| `node tools/ci/check.mjs` | The docs check (writes nothing): `scripts/doc-parity.mjs`, relative links and anchors in every Markdown file, no italics, no open fences, at most two alerts in a row, and `design/SHA256SUMS`. CI runs it in `verify.yml`. There is no docs site any more (tracker: M3L-298) |
-| `node scripts/doc-parity.mjs` | Only the doc-versus-code parity checks. Prints `ok` or each drift, exit 1 on drift |
-| `node scripts/measure.mjs [--gate <chars>] [--project] <transcript.jsonl or directory…>` | Token baseline from session transcripts. `--project` means the current directory's transcript folder. Prints counts only |
-| `node evals/summarize.mjs <results.jsonl>... [--base <arm> --candidate <arm>]` | Prints the P4 table from result rows, pooling several files. Free, deterministic (seeded bootstrap). `--base concise --candidate terse` for the custom style runs |
-| `node evals/p4.mjs [--live]` | Default versus Concise on `claude-opus-5-5` at `medium`. **Without `--live` it is a dry run** that prints the plan and a cost estimate. `--live` spawns `claude -p` sessions and spends about $5 |
-| `.github/bin/apply-repo-baseline.sh monte3l/m3l-output-governor` | Run from the `.github` repo checkout, read-only: compares this repository with the org baseline |
+| Unit tests, with the 80% coverage gate (OpenSSF Silver) | `node --test --experimental-test-coverage --test-coverage-include="scripts/**" --test-coverage-include="evals/**" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 "tests/*.test.mjs"` |
+| `.editorconfig` style | `editorconfig-checker -disable-indent-size`, with the `-exclude` pattern in `verify.yml`. CI installs the binary |
+| Harness tests | `node --test ".claude/tests/*.test.mjs"` |
+| Docs | `node tools/ci/check.mjs`: doc-versus-code parity, relative links and anchors, no italics, no open fences, alert runs, and `design/SHA256SUMS`. It writes nothing |
+| Property tests of `measure.mjs` | `node --test "tools/fuzz/*.test.js"`. A failure prints the seed and the shrunk counterexample |
+| Plugin manifest | `claude plugin validate --strict .` |
+| Plugin metadata | `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor`. Needs `gh` signed in, which the macOS sandbox hides: there, read the `Plugin` lane in CI instead |
 
-## Architecture
+| Other command | When |
+| --- | --- |
+| `node --test tests/measure.test.mjs` | One test file, while you work |
+| `node scripts/doc-parity.mjs` | Only the parity checks. Prints `ok` or each drift |
+| `node scripts/measure.mjs [--gate <chars>] [--project] <transcript.jsonl or directory…>` | A token baseline, counts only. `--project` means the current directory's transcript folder |
+| `node evals/summarize.mjs <results.jsonl>... [--base <arm> --candidate <arm>]` | The P4 table from result rows, pooling several files. Free and deterministic. `--base concise --candidate terse` for the custom style runs |
+| `node evals/p4.mjs` | A dry run that prints the plan and a cost estimate. `--live` spawns `claude -p` sessions and spends about $5: get approval for the cost first |
+| `.github/bin/apply-repo-baseline.sh monte3l/m3l-output-governor` | Compares this repository with the org baseline, read-only. Run it from the folder that holds the `monte3l/.github` checkout |
 
-The per-file table and the constraints that are not obvious from one file are in
-`.claude/rules/scripts.md`, which loads when you read or edit anything under `scripts/`,
-`evals/`, `tests/`, `plugin-evals/` or `skills/`.
+## Conventions
 
-## Harness
+- **The repository root is the plugin root.** A `CLAUDE.md` there fails
+  `claude plugin validate --strict .`, so this file lives in `.claude/`. A root `bin/` would go on the
+  `PATH` of every user's Bash tool, so CI scripts live in `tools/ci/`.
+- **Put harness files under `.claude/`, never beside it.** `EXCLUDED` in `evals/p4.mjs` leaves that
+  folder out of the eval fixture, so a harness change never changes what a live run sees. It also
+  leaves out `docs/`, `plugin-evals/`, `tools/fuzz/`, the vendored design files and the docs check
+  with its tests. A new file of those kinds needs an entry there.
+- **When you change a flag, a default, an output field or a quoted number, update the README or
+  `evals/results.md` in the same commit.** `doc-parity.mjs` names what drifted. A quoted number that
+  comes from the committed runs belongs in its `NUMBER_TABLE`. One that does not (the author's 36%
+  thinking share, the 2%, 2.4% and 3.7% baselines, the 359 sessions, post hoc re-scoring) cannot be
+  derived and stays hand-kept.
+- When behaviour changes, update the README tables and, if a host behaviour is newly confirmed or
+  open, `UNVERIFIED.md`.
+- **When the docs check fails, fix the page, never the check.** The docs are the Markdown in this
+  repository, which GitHub renders. There is no docs site.
+- Markdown follows m3l-design: bold, never italics or underlines (`ITALICS_ALLOWED` in
+  `tools/ci/check.mjs` lists the exceptions), GitHub alerts matched to severity and at most two in a
+  row, `[!CAUTION]` only for data loss or anything irreversible, plain direct sentences, tables for
+  tabular data.
+- **Never hand-edit `design/source/`, `design/tokens.css` or `design/SHA256SUMS`.** They are a verbatim
+  copy of m3l-design at the vendored tier. Move to a newer release with
+  `bin/sync-design.sh vX.Y.Z <repo>` from an `m3l-design` checkout, and never add a live
+  `@monte3l/m3l-design` dependency.
+- Never add a dependency. Having none is part of why the plugin is safe to install.
+- Never write CommonJS. A hook refuses it from the Write and Edit tools, but not from Bash.
+- `tools/ci/lib/markdown-checks.mjs` is a copy of `bin/lib/markdown-checks.mjs` in `monte3l/.github`,
+  with a private-use character in place of a NUL sentinel. `tools/ci/lib/parity.mjs` is a copy of the
+  docs kit's parity helpers. A fix upstream belongs here too.
+- The plugin's `description` equals the GitHub description, and its `keywords` equal the topics.
+  Change GitHub first (`gh repo edit`), then `.claude-plugin/plugin.json`, because the metadata check
+  reads the live repository.
+- `REUSE.toml` covers `**` as MIT, so new files need no SPDX header. A third-party file needs its own
+  annotation there.
 
-Everything here lives under `.claude/`, which `evals/p4.mjs` (`EXCLUDED`) leaves out,
-so none of it changes what a live eval run sees. There is no root `bin/` or `CLAUDE.md`: a
-root `CLAUDE.md` fails `claude plugin validate --strict .`, and `bin/` is not excluded
-from the eval fixture. Put harness files under `.claude/`, never beside it. The root
-`docs/` holds reader-facing pages (governance, roadmap, architecture, assurance case),
-left out of the fixture.
+## Testing
 
-The per-file table (every hook, agent, rule and skill under `.claude/`) is in
-`.claude/rules/harness.md`, which loads when you read or edit anything under `.claude/`.
+- Tests use `node:test` and `node:assert/strict`, offline, with synthetic transcripts. Real session
+  data in a test would leak prompts and paths into git.
+- The property tests are `.js`, not `.mjs`, because OpenSSF Scorecard's Fuzzing check scans only
+  `*.js` for the fast-check import.
+- The sandbox rules in `.claude/rules/sandbox-tests.md` apply. The template sync keeps that file
+  current, so change it in `monte3l/.github`, not here.
 
-The five rule files in `.claude/rules/` are `scripts.md`, `harness.md`, `tests.md`,
-`refactoring.md` and `sandbox-tests.md`; `harness.md` says when each one loads. Name a new
-rule file here as well: m3l-groundwork's harness grader looks for `CLAUDE.md` at the
-repository root, so it never checks this file.
+## Git workflow
 
-`enabledPlugins` in `.claude/settings.json` lists `claude-plugins-official` plugins
-only. The `m3l-*` plugins from the `monte3l` marketplace, this one included, stay out
-of it: each contributor who wants one runs `claude plugin install <name>@monte3l --scope local`,
-which enables it in the uncommitted `.claude/settings.local.json` for that clone only
-(see `CONTRIBUTING.md`, "Building and testing").
+- Work in a worktree off a freshly fetched `origin/main`. `.claude/hooks/guard-shared-checkout.mjs`
+  blocks edits and commits in the main checkout. Name the branch with a `feat/`, `fix/`, `ci/`,
+  `chore/` or `docs/` prefix. Run commands from inside this repository, never from the folder above.
+- **Every change goes through a pull request.** `main` rejects direct pushes and needs one approval.
+  The merge queue squashes, so the title becomes the commit release-please reads.
+- **Commit with `git commit -s`, signed, as a Conventional Commit**, with a lowercase imperative
+  subject and a prose body. A hook and the `dco` lane of `verify.yml` refuse a missing
+  `Signed-off-by`, and the ruleset rejects unsigned commits. `commit-lint.yml` checks the title and
+  every non-merge commit subject on the branch, so a new title does not fix a bad subject.
+- **Releases are release-please's job.** `release.yml` bumps `version` in
+  `.claude-plugin/plugin.json`, writes `CHANGELOG.md` and tags `m3l-output-governor--vX.Y.Z` as a
+  draft. Never hand-edit that version or the release sections. See "Releasing" in `CONTRIBUTING.md`.
+- Never force-push.
+
+## Decisions
+
+- **No hook that shrinks tool results.** One was designed and rejected: over 359 real sessions, Bash
+  results of 8,000 characters or more carried about 2% of billed input (`UNVERIFIED.md`, Closed
+  item 2). It was 2.4% with subagent transcripts (item 18) and 3.7% on transcripts after Claude Code
+  2.1.307 (item 28). Do not rebuild it unless `scripts/measure.mjs` finds a workload that clears 10%
+  at the planned gate.
+
+## Security
+
+- Never write a secret or an `.env` file. Hooks refuse both, from the Write and Edit tools and from
+  Bash.
+- **The guards are a safety net, not a sandbox.** They check the text of a call. The read-only guard
+  covers only `Explore`, `code-reviewer` and `silent-failure-hunter`, not the main session,
+  `general-purpose` or plugin agents.
+- Claude Code's own sandbox is the OS-level control for shell commands
+  (https://code.claude.com/docs/en/sandboxing). Nothing in this repository turns it on. The
+  organization does, so a contributor outside it may work without one.
 
 ### If a guard breaks
 
-Every PreToolUse guard fails closed (`onFailure: "block"`): a hook that cannot start, times
-out or exits unexpectedly blocks the call. So a hook with a missing import, or a
-`settings.json` that names a file that is not there, blocks every Bash, Write and Edit call,
-the commands that would fix it included. That has happened once. To recover, run the fix
-as a `!` command in the prompt, which runs without the hooks, for example
-`! git checkout -- .claude` or `! rm .claude/settings.json` for a settings file that was
-never committed. To avoid it, run `node --test ".claude/tests/*.test.mjs"` before trusting
-a change to a hook or to settings; they would have caught it.
+Every PreToolUse guard fails closed (`onFailure: "block"`): a hook that cannot start, times out or
+exits unexpectedly blocks the call. So a hook with a missing import, or a `settings.json` that names a
+file that is not there, blocks every Bash, Write and Edit call, the commands that would fix it
+included. That has happened once.
 
-Six hook files are verbatim copies from two sources. `require-signoff.sh` and
-`guard-shared-checkout.mjs` are org starters in `monte3l/.github` (`blueprint/files/`), which
-the template sync refreshes. `guard-secret-writes.mjs`, `guard-double-background.mjs`,
-`guard-git-push-signed.mjs`, `guard-shell-portability.mjs` and the push guard's helper
-`lib/signed-range.mjs` belong to m3l-groundwork (`templates/core/` and the `harness-extras`
-pack), and its `--update` refreshes them, never the template sync (tracker: M3L-315). The four
-groundwork `.mjs` guards also exit 2 on a payload that is not a JSON object
-(`could not read the hook payload; blocking`), because `onFailure` covers a crash and not a
-deliberate `exit 0`. If Claude Code ever stopped sending a JSON object on stdin, every Bash
-call and file write would be refused: recover as above. Do not edit these files here; change
-the source and let its sync or update refresh them.
+- **To recover**, run the fix as a `!` command in the prompt, which runs without the hooks:
+  `! git checkout -- .claude`, or `! rm .claude/settings.json` for a settings file that was never
+  committed.
+- **To avoid it**, run the harness tests before you trust a change to a hook or to settings.
 
-Git workflow, enforced by the hooks above and by the `main` ruleset:
+Six hook files are verbatim copies. Do not edit them here: change the source, and its sync or update
+refreshes them.
 
-- **Every change goes through a PR**, from a `feat/`, `fix/`, `ci/`, `chore/` or `docs/`
-  branch. `main` rejects direct pushes and needs one approval. A pull request lands
-  through the merge queue, which squashes it, so its title becomes the commit
-  release-please reads.
-- **Commit with `git commit -s`** (`require-signoff.sh` refuses a commit without it; the `dco` lane of `verify.yml` needs a `Signed-off-by`)
-  and with a signature (the ruleset rejects unsigned commits). Conventional Commits, a
-  lowercase imperative subject, a prose body. `commit-lint.yml` checks the PR title and
-  every non-merge commit subject on the branch, so a bad subject needs a new commit, not a
-  retitled PR.
-- **Releases are release-please's job.** `release.yml` (with `release-please-config.json`)
-  bumps `.claude-plugin/plugin.json` `version`, writes `CHANGELOG.md` from the commits, and
-  tags `m3l-output-governor--vX.Y.Z` as a draft. Never hand-edit either file's version or
-  release sections. See "Releasing" in `CONTRIBUTING.md`.
-- **Never force-push, never add a dependency, never hand-edit `design/source/`.**
-- **Never write CommonJS, a secret or an `.env` file**; the hooks refuse them, from the
-  Write and Edit tools and from Bash.
-- **The guards are a safety net, not a sandbox.** The read-only guard covers only the three
-  read-only agents (`Explore`, `code-reviewer`, `silent-failure-hunter`); the main session, `general-purpose` and plugin agents are not checked.
-  Claude Code's own sandbox is the OS-level control for shell commands
-  (https://code.claude.com/docs/en/sandboxing); it is not enabled here.
+- From `monte3l/.github` (`blueprint/files/`), through the template sync: `require-signoff.sh` and
+  `guard-shared-checkout.mjs`.
+- From m3l-groundwork (`templates/core/` and the `harness-extras` pack), through its `--update` and
+  never the template sync (tracker: M3L-315): `guard-secret-writes.mjs`,
+  `guard-double-background.mjs`, `guard-shell-portability.mjs`, and `guard-git-push-signed.mjs` with
+  its helper `lib/signed-range.mjs`. These four also exit 2 on a payload that is not a JSON object
+  (`could not read the hook payload; blocking`), because `onFailure` covers a crash and not a
+  deliberate `exit 0`. If Claude Code ever stopped sending one, every Bash call and file write would
+  be refused: recover as above.
 
-## Docs and style
+## Definition of done
 
-- The repository follows **m3l-design** at the **vendored tier** (see
-  `design/README.md`; `Version copied`). `design/source/`, `design/tokens.css`
-  and `design/SHA256SUMS` are a verbatim copy: never hand-edit them. Move to a
-  newer release with `bin/sync-design.sh vX.Y.Z <repo>` from an `m3l-design`
-  checkout, and never add a live `@monte3l/m3l-design` dependency.
-- **The docs are the Markdown in this repository**, which GitHub renders; there is
-  no docs site. `node tools/ci/check.mjs` checks every tracked Markdown file outside
-  `design/source/`. **Fix the page, never the check.** Italics are allowed only in
-  the paths `ITALICS_ALLOWED` in `tools/ci/check.mjs` lists.
-- `tools/ci/lib/markdown-checks.mjs` is a copy of monte3l/.github's
-  `bin/lib/markdown-checks.mjs`, with a private-use character in place of a NUL
-  sentinel; `tools/ci/lib/parity.mjs` is a copy of the docs kit's parity helpers. A
-  fix upstream belongs here too.
-- When you change a flag, a default, an output field or a quoted number, update
-  the README (or `evals/results.md`) in the same commit. `doc-parity.mjs` names
-  what drifted. A quoted number that comes from the committed runs belongs in
-  `NUMBER_TABLE`; one that does not (the author's 36% thinking share, the 2%,
-  2.4% and 3.7% baselines, the 359 sessions, post hoc re-scoring) cannot be derived and
-  stays hand-kept.
-- `tests/doc-parity.test.mjs`, `tests/check.test.mjs`, `scripts/doc-parity.mjs`,
-  `tools/ci/check.mjs`, `tools/ci/lib/`, `design/source`, `docs/`, `plugin-evals/` and
-  `tools/fuzz/` are left out of the P4 fixture (`EXCLUDED` in `evals/p4.mjs`), so a
-  docs-check file or a plugin-eval case never changes what a live run sees.
-- `reuse.yml` checks licensing against `REUSE.toml`, which covers `**` as MIT, so new
-  files need no SPDX header. A third-party file needs its own annotation there.
-- Bold, never italics or underlines; a GitHub alert matched to severity, at most
-  two in a row, `[!CAUTION]` only for data loss or anything irreversible; plain
-  direct sentences; tables for tabular data.
-- When behaviour changes, update the README tables and, if a host behaviour is
-  newly confirmed or open, `UNVERIFIED.md`.
-- Run git, package and verify commands from inside this repository, never from the
-  workspace root.
+- The full check under Commands passes. If a command cannot run, say which one and why.
+- New behaviour has a test, and a bug fix has a regression test.
+
+## Gotchas
+
+<!-- Add a line here each time Claude gets something wrong twice: what it did, what is true.
+Remove it when it is fixed. -->
+
+- `guard-secret-writes.mjs` also blocks a Bash command it cannot read completely, even a read-only
+  one such as a chain ending in `grep -v design/source`. Split it into plain steps, and do not weaken
+  the guard.
+- Run `gh` as its own Bash call and filter with `--jq`. Beside another command it stays in the
+  sandbox, where its TLS check fails on macOS.
