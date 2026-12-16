@@ -2,6 +2,19 @@
 
 Releases are tagged `m3l-output-governor--vX.Y.Z`. The release workflow writes each new section from the Conventional Commits since the last release. See "Releasing" in CONTRIBUTING.md.
 
+## [1.2.0](https://github.com/monte3l/m3l-output-governor/compare/m3l-output-governor--v1.1.0...m3l-output-governor--v1.2.0) (2026-12-16)
+
+
+### Features
+
+* **evals:** measure a custom output style against concise ([#133](https://github.com/monte3l/m3l-output-governor/issues/133)) ([7ee2266](https://github.com/monte3l/m3l-output-governor/commit/7ee22662be27cee429df52fdca11f21207dc9fde))
+
+
+### Bug Fixes
+
+* add fast-check fuzz tests and harden measure against malformed rows ([#136](https://github.com/monte3l/m3l-output-governor/issues/136)) ([1f78015](https://github.com/monte3l/m3l-output-governor/commit/1f780150853dc3217cf18794c5b0b7cfb52a0e23))
+* switch off commit signing in the eval fixture ([#142](https://github.com/monte3l/m3l-output-governor/issues/142)) ([924ac32](https://github.com/monte3l/m3l-output-governor/commit/924ac329b8762b8a9b78ab55f8ed0e6e008b157b))
+
 ## [1.1.0](https://github.com/monte3l/m3l-output-governor/compare/m3l-output-governor--v1.0.2...m3l-output-governor--v1.1.0) (2026-12-07)
 
 
