@@ -113,10 +113,11 @@ credentials the repository's automation uses.
 
 | Secret | Scope | Reaches |
 | --- | --- | --- |
-| `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, used by the token jobs of the release workflow | A GitHub App, installed in every organization repository, that opens the release pull request, creates the tag and publishes the release |
+| `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, read by the jobs of the two shared release workflows, which run in that environment | A GitHub App, installed in every organization repository, that opens the release pull request, tags the released commit, creates the draft release, publishes it and tells `m3l-plugins`. Each job mints its own token, which lasts an hour. The prepare token is limited to this repository with `contents: write`, `pull-requests: write` and `workflows: write`. The publish token is limited to this repository with `contents: write` and `workflows: write`, and is made just before the publish step. The token that tells `m3l-plugins` is limited to that repository with `contents: write`. `workflows: write` is needed because GitHub refuses to create or publish a release without it when a workflow file changed on `main` after the released commit, and `GITHUB_TOKEN` cannot have it |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The `docs-cloudflare` environment. No workflow reads them since this repository stopped publishing a docs site (tracker: M3L-298) | Nothing here. They are deleted with the environment |
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, used by `environments.yml` | A GitHub App that deletes stale deployment environments |
 | `GITLEAKS_LICENSE` | Organization secret shared with this repository | A free license for the Gitleaks action. It reads nothing in the repository |
+| `GITHUB_TOKEN` | Created for each run, with the `permissions:` the workflow or job sets | In `release.yml`, the `assets` job holds `contents: write` to attach the assets to the draft, and `id-token: write` and `attestations: write` to attest the tarball. The publish job holds `contents: write` to find the draft, and publishes with the release App's token instead |
 
 No workflow holds an Anthropic API key. The live eval uses whichever credential
 `claude` resolves on the maintainer's machine and never runs in CI.
@@ -163,7 +164,9 @@ gh attestation verify m3l-output-governor-X.Y.Z.tar.gz \
 
 A pass means the file is byte-for-byte what the release workflow built from this
 repository, and `--signer-workflow` pins the expected identity: that workflow
-file in this repository, and nothing else.
+file in this repository, and nothing else. The commit in the provenance is the one
+the workflow ran on. It is newer than the tagged commit when `main` moved on
+before the build, but the tarball still holds the tagged commit.
 
 **Identity of the commit's author.** Check the signature of the commit the tag
 points at against the maintainer's public key, which is on their GitHub
