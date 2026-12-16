@@ -14,8 +14,10 @@ name: Release
 # Adopting:
 #   1. Copy a starter from blueprint/files/release-please/ to
 #      `release-please-config.json` and `.release-please-manifest.json`.
-#   2. The organization secrets RELEASE_APP_CLIENT_ID and
-#      RELEASE_APP_PRIVATE_KEY must be shared with this repository.
+#   2. This repository needs a `release` environment, limited to `main`, that
+#      holds the secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY.
+#      Every job of the two shared workflows runs in it, so each one waits for
+#      an approval when the environment has required reviewers.
 #   3. Set `notify` to the repositories that consume this one's releases
 #      (for example `["m3l-plugins"]`), or leave it empty.
 #
@@ -47,7 +49,7 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: read
-    uses: monte3l/.github/.github/workflows/release-prepare.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
+    uses: monte3l/.github/.github/workflows/release-prepare.yml@07b3dcd5df863a03cf3fa88604423b64dd9d2307 # release-baseline
     secrets:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -70,8 +72,11 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      # The released commit, not this run's: the run may have waited for an
+      # approval, or be a later one that picks up a failed release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
           persist-credentials: false
 
       - name: Build the source tarball
@@ -112,9 +117,12 @@ jobs:
     if: needs.prepare.outputs.releases_created == 'true'
     permissions:
       contents: write
-    uses: monte3l/.github/.github/workflows/release-publish.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
+    uses: monte3l/.github/.github/workflows/release-publish.yml@07b3dcd5df863a03cf3fa88604423b64dd9d2307 # release-baseline
     with:
       tag: ${{ needs.prepare.outputs.tag_name }}
+      # The commit `assets` built from. The shared workflow refuses a draft whose
+      # assets came from any commit but the released one.
+      built-sha: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
       notify: '["m3l-plugins"]'
     secrets:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
