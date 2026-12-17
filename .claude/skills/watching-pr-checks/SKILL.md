@@ -46,13 +46,12 @@ field) is the ready-made summary each check reduces to: `pass`, `fail`,
   than treating it as either green or failed; there is nothing to watch
   until the repository has CI wired up for this PR.
 
-This repository's one required check is `verify`, which aggregates the lanes
-`checks` (unit tests and the docs-site `--check`), `plugin` (`claude plugin
-validate --strict .`) and `dco` (Signed-off-by on every commit). Other
-workflows (`dependency-review`, `reuse`, `gitleaks`, `workflow-lint`, and
-`scorecard` on `main`) report alongside it. `verify` going green is not the
-whole picture: name any other failing check too. Merging also needs a
-code-owner approval from someone other than the author, so green checks alone
+The `main` ruleset requires the checks `verify` (which aggregates the lanes of
+`verify.yml`), `Dependency Review`, `Gitleaks`, `DCO sign-off` and `Commit
+lint`, plus CodeQL code scanning. Other workflows (`reuse`, `workflow-lint`,
+and `scorecard` on `main`) report alongside them. `verify` going green is not
+the whole picture: name any other failing check too. Merging also needs
+one approval from someone other than the author, so green checks alone
 do not mean mergeable; check `gh pr view <number> --json reviewDecision,mergeStateStatus`.
 
 ### 3a — All green

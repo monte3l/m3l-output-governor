@@ -11,8 +11,8 @@ description: >-
 # creating-prs
 
 Takes a branch with committed work from "ready" to "opened and gated". Every
-change to `main` goes through a PR, and a PR merges only with the `verify`
-check green and a code-owner approval from someone other than the author, so
+change to `main` goes through a PR, and a PR merges only with the required
+checks green and one approval from someone other than the author, so
 this skill opens the PR and stops. Assumes `starting-work` already put you on
 the right branch.
 
@@ -28,7 +28,9 @@ shows `G` and a trailer on each non-merge commit. A missing sign-off fails the
 
 ### 2 — Resync with `origin/main`
 
-The ruleset requires an up-to-date branch.
+The ruleset does not require an up-to-date branch, because the merge queue
+tests each PR on top of the latest `main`. Resyncing first surfaces conflicts
+before the review.
 
 ```bash
 git fetch origin
@@ -98,7 +100,7 @@ gh pr checks
 ```
 
 If `mergeable` is `CONFLICTING`, resolve it. Report the PR URL and the check
-status to the user, and say it needs a code-owner approval from someone other
+status to the user, and say it needs one approval from someone other
 than the author. Do **not** merge and do **not** enable auto-merge unless the
 user explicitly asks; if they do, run `gh pr merge <number>`, which adds the
 PR to the `main` merge queue. Pass no merge method, because the queue sets it.
