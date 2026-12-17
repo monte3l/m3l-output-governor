@@ -62,13 +62,16 @@ user before merging -- never merge without that confirmation, even when
 every check is green:
 
 ```bash
-gh pr merge <number> --merge
+gh pr merge <number>
 ```
 
-This repository uses a merge commit, never a squash. If `gh` reports the
-merge is blocked by branch protection (usually the missing code-owner
-approval), report that the PR is waiting on a review and never bypass the
-ruleset.
+This adds the PR to the `main` merge queue, which squashes it into one commit
+named after its title. Pass no merge method, because the queue sets it. If a
+requirement is still pending (usually the approval), the command turns on
+auto-merge and the PR waits for it: report that it is waiting on a review. If
+`gh` rejects the command, report its message and that the PR is not queued.
+Don't retry with another merge method or `--admin`, which bypasses the queue
+and the ruleset.
 
 ### 3b — Still running
 

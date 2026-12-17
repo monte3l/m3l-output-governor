@@ -124,16 +124,18 @@ explicit confirmation for any close.
 For each confirmed merge:
 
 ```bash
-gh pr merge <number> --merge
+gh pr merge <number>
 ```
 
-This repository merges with a merge commit, never a squash. `main` needs a
-code-owner approval from someone other than the PR's author, so a Dependabot
-PR the user approves here may still need that review; if `gh` reports the
-merge is blocked by branch protection, report that PR as waiting for review
-and continue with the rest of the batch. Never bypass the ruleset. If `gh pr
-merge` reports the PR isn't mergeable (a conflict, a newly-failed check since
-step 1), report that PR's failure and continue rather than aborting the batch.
+This adds the PR to the `main` merge queue, which squashes it into one commit
+named after its title. Pass no merge method, because the queue sets it. `main`
+needs an approval from someone other than the PR's author, so a Dependabot PR
+the user confirms here may still need that review: the command then turns on
+auto-merge and the PR waits for it. Report that PR as waiting for review and
+continue with the rest of the batch. Never pass `--admin`, which bypasses the
+queue and the ruleset. If `gh pr merge` reports the PR isn't mergeable (a
+conflict, a newly-failed check since step 1), report that PR's failure and
+continue rather than aborting the batch.
 
 For each confirmed close:
 
