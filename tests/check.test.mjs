@@ -195,17 +195,86 @@ test("the design copy must match its SHA256SUMS", async () => {
 });
 
 // release.yml is tested here because the eval fixture leaves this file out. A release run can wait for an approval
-// while main moves on, so it must build the released commit, never the run's own.
+// while main moves on, so it must build the released commit, never the run's own, and prove first that it is on main.
 const release = readFileSync(path.join(root, ".github", "workflows", "release.yml"), "utf8");
 
+// The steps of the `assets` job, each as its text. A comment above a step belongs to the one before it.
+const assetsJob = release.slice(release.indexOf("\n  assets:\n"), release.indexOf("\n  finalize:\n"));
+const assetsSteps = assetsJob.split(/^ {6}- /m).slice(1);
+
 test("the release tarball is built from the released commit, and the publish job is told which one", () => {
-  for (const key of ["ref", "built-sha"]) {
-    const value = release.match(new RegExp(`^ +${key}: (.+)$`, "m"))?.[1];
-    assert.equal(value, "$" + "{{ fromJSON(needs.prepare.outputs.outputs_json).sha }}", key);
+  for (const key of ["RELEASED_SHA", "built-sha"]) {
+    const values = [...release.matchAll(new RegExp(`^ +${key}: (.+)$`, "gm"))].map((m) => m[1]);
+    assert.deepEqual(values, ["$" + "{{ fromJSON(needs.prepare.outputs.outputs_json).sha }}"], key);
   }
-  assert.match(release, /uses: actions\/checkout@.+\n +with:\n +ref: /, "the ref belongs to the checkout step");
   assert.match(release, /git archive .+\\\n +--output=.+ HEAD\n/);
   assert.doesNotMatch(release, /GITHUB_SHA|github\.sha/);
+});
+
+test("main is checked out with its history, and the switch to the released commit is the next step", () => {
+  assert.match(assetsSteps[0], /^uses: actions\/checkout@[0-9a-f]{40} /);
+  assert.match(assetsSteps[0], /^ {10}ref: main$/m);
+  assert.match(assetsSteps[0], /^ {10}fetch-depth: 0$/m);
+  assert.match(assetsSteps[1], /^name: Switch to the released commit, which must be on main$/m);
+  assert.equal(assetsJob.match(/uses: actions\/checkout@/g).length, 1);
+});
+
+const IDENT = ["-c", "commit.gpgsign=false", "-c", "user.name=Test", "-c", "user.email=test@example.com"];
+
+function git(cwd, ...args) {
+  const r = spawnSync("git", [...IDENT, ...args], { cwd, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+}
+
+// main has two commits. `side` branches from the first and never reaches main. `origin/main` is set by hand, where
+// the checkout action's fetch would leave it.
+function releaseRepo(t) {
+  const dir = mkdtempSync(path.join(tmpdir(), "check-release-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const commit = (message) => {
+    git(dir, "commit", "-q", "--allow-empty", "-m", message);
+    return git(dir, "rev-parse", "HEAD");
+  };
+  git(dir, "init", "-q", "-b", "main");
+  const first = commit("one");
+  const tip = commit("two");
+  git(dir, "update-ref", "refs/remotes/origin/main", tip);
+  git(dir, "checkout", "-q", "-b", "side", first);
+  const side = commit("side");
+  git(dir, "checkout", "-q", "main");
+  return { dir, first, tip, side };
+}
+
+// Runs the real script of the switch step, which is the last key of its step.
+function runSwitch(cwd, sha) {
+  const script = assetsSteps[1].split(/^ {8}run: \|\n/m)[1].replace(/^ {10}/gm, "");
+  return spawnSync("bash", ["-e", "-c", script], { cwd, encoding: "utf8", env: { ...process.env, RELEASED_SHA: sha } });
+}
+
+test("the switch checks out a commit that is on main", (t) => {
+  const { dir, first, tip } = releaseRepo(t);
+  for (const sha of [tip, first]) {
+    git(dir, "checkout", "-q", "main");
+    const r = runSwitch(dir, sha);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(git(dir, "rev-parse", "HEAD"), sha);
+  }
+});
+
+test("the switch refuses a commit that is not on main, and anything but a full SHA", (t) => {
+  const { dir, first, tip, side } = releaseRepo(t);
+  for (const [sha, message] of [
+    [side, /is not in the history of main/],
+    ["", /not a commit/],
+    ["main", /not a commit/],
+    [first.slice(0, 7), /not a commit/],
+  ]) {
+    const r = runSwitch(dir, sha);
+    assert.equal(r.status, 1, `'${sha}' was accepted`);
+    assert.match(r.stdout, message);
+    assert.equal(git(dir, "rev-parse", "HEAD"), tip);
+  }
 });
 
 test("the two shared release workflows are pinned to the same commit", () => {

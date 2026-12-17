@@ -72,12 +72,30 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      # The released commit, not this run's: the run may have waited for an
-      # approval, or be a later one that picks up a failed release.
+      # `main` first, with its history, then the released commit: the one the
+      # draft's tag points at. Not this run's own, because the run may have
+      # waited for an approval, or be a later one that picks up a failed release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+
+      # No code from the released commit runs before this proves it is on
+      # `main`, so this job never builds or attests unmerged code.
+      - name: Switch to the released commit, which must be on main
+        env:
+          RELEASED_SHA: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
+        run: |
+          if [[ ! "$RELEASED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=No released commit::release-please reported '${RELEASED_SHA}', not a commit."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$RELEASED_SHA" origin/main; then
+            echo "::error title=Released commit is not on main::${RELEASED_SHA} is not in the history of main."
+            exit 1
+          fi
+          git checkout --detach "$RELEASED_SHA"
 
       - name: Build the source tarball
         env:
