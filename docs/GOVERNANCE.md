@@ -18,9 +18,10 @@ to take a concern. It may tighten those rules but never loosens them.
 ## Decision-making
 
 - **Day-to-day changes** (fixes, docs, dependency bumps) are proposed as a pull
-  request. The `main` ruleset needs a code-owner approval from someone other
-  than the author, plus the required checks. The empty bypass list means nobody
-  can skip either.
+  request. The `main` ruleset needs one approval from someone other than the
+  author, plus the required checks, and the merge queue squashes the pull
+  request into one commit. The empty bypass list means nobody can skip any of
+  these.
 - **Changes to the contract** (the `measure.mjs` flags, exit codes and output
   fields, or the skill name, see
   [Versioning policy](../README.md#versioning-policy)) should be discussed in an
@@ -35,7 +36,7 @@ to take a concern. It may tighten those rules but never loosens them.
 | Role | Held by | Responsibilities |
 | --- | --- | --- |
 | **Maintainer** | [Enrico Lionello](https://github.com/enri3l), `monte3l` organization owner | Reviews and merges pull requests, triages issues, decides on design and releases, holds the GPG signing key |
-| **Second owner and reviewer** | [giulmonte](https://github.com/giulmonte), `monte3l` organization owner | Code owner: approves the maintainer's pull requests, since the ruleset needs an approval from someone other than the author |
+| **Second owner and reviewer** | [giulmonte](https://github.com/giulmonte), `monte3l` organization owner | Approves the maintainer's pull requests, since the ruleset needs an approval from someone other than the author |
 | **Security contact** | Both owners | Receives reports through [private vulnerability reporting](../SECURITY.md#reporting-a-vulnerability) and follows its response process |
 | **Contributor** | Anyone who opens an issue. Pull requests are limited to collaborators, see [Contributing](../CONTRIBUTING.md#pull-requests) | Follows [`CONTRIBUTING.md`](../CONTRIBUTING.md). Has no merge or release authority |
 

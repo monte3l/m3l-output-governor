@@ -90,7 +90,7 @@ git worktree add ../<repo>.wt/<slug> -b <prefix>/<slug> origin/main
 
 Verify you are in the new worktree, on a branch that is neither `main` nor
 detached-on-`main`, before handing back; if not, return to Step 4. When **resuming an existing branch**, resync it with
-`origin/main` first (the ruleset requires an up-to-date branch).
+`origin/main` first, so conflicts surface before the review.
 
 ### 6 — Hand back
 

@@ -54,7 +54,8 @@ credentials. The architecture is in [Architecture](architecture.md).
 3. **Plugin to Claude Code.** The skill gets a narrow `allowed-tools` rule, and
    the plugin registers no hook, MCP server or `bin/` entry.
 4. **Contributor to `main`.** Pull requests are limited to collaborators, and the
-   ruleset needs signed commits, a code-owner approval and the required checks.
+   ruleset needs signed commits, one approval from someone other than the author
+   and the required checks.
 5. **CI to credentials.** No workflow uses `pull_request_target` or
    `workflow_run`. Pull request workflows hold read-only tokens.
 

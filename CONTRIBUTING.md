@@ -85,7 +85,8 @@ because the no-dependency rule is part of why the plugin is safe to install.
    The coverage gate fails below 80%. A change to
    `scripts/measure.mjs` output also updates the README tables.
 4. Resolve every review thread. A pull request merges when its required checks
-   pass and a code owner other than its author approves it.
+   pass and someone other than its author approves it. The merge queue squashes
+   it into one commit.
 
 Markdown here follows m3l-design: bold, never italics, and tables for tabular
 data.
