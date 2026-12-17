@@ -30,7 +30,7 @@ the same in every monte3l repository (tracker: M3L-168). How this repository mee
 
 | Rule | Here |
 | --- | --- |
-| No signing in a fixture commit | `buildFixture()` in `evals/p4.mjs` is the one fixture that commits, and `tests/evals.test.mjs` runs it, so its `git` helper passes `-c commit.gpgsign=false`; without it the fixture has no commits in the sandbox and the two-commits test fails. The `.claude/tests` fixtures that commit pass it too |
+| No signing in a fixture commit | Two fixtures commit, and the `git` helper of each passes `-c commit.gpgsign=false`: `buildFixture()` in `evals/p4.mjs`, which `tests/evals.test.mjs` runs (without it the fixture has no commits in the sandbox and the two-commits test fails), and `releaseRepo()` in `tests/check.test.mjs`. The `.claude/tests` fixtures that commit pass it too |
 | Temporary files under `$TMPDIR` | There is no shell script. A test, `p4.mjs` and `scripts/doc-parity.mjs` make temporary directories with `mkdtempSync(join(tmpdir(), "name-"))`, because `os.tmpdir()` reads `$TMPDIR`. Never a fixed path such as `/tmp/fixture` |
 | Proxy variable only where needed | No test reaches the network today, so the rule applies only to a new test that does |
 
