@@ -15,25 +15,27 @@ allowed-tools: Bash(git status --porcelain) Bash(git worktree list --porcelain) 
 # finishing-work
 
 `creating-prs` stops at an open PR, and nothing else checks whether it
-merged or cleans up afterward. This skill is that owner. PRs here land as
-merge commits, so a merged branch's commits are ancestors of `main` and
-`git branch -d` works without force.
+merged or cleans up afterward. This skill is that owner. The `main` merge
+queue squashes each PR into one new commit, so a merged branch's own commits
+never become ancestors of `main`. Git alone cannot tell that the branch
+merged: the proof is the PR's state on GitHub plus the check in Step 4.
 
 ## Steps
 
 ### 1 — Confirm the PR actually merged
 
 ```bash
-gh pr view --json state,mergedAt,headRefName,baseRefName
+gh pr view --json number,state,mergedAt,headRefName,baseRefName
 ```
 
 - `state: "MERGED"` with a non-null `mergedAt`: proceed.
-- `state: "OPEN"`: stop. It still needs checks and a code-owner approval; the
-  merge is not done.
+- `state: "OPEN"`: stop. It still needs checks or an approval, or it is
+  waiting in the merge queue; the merge is not done.
 - `state: "CLOSED"` with null `mergedAt`: stop. Closed without merging; ask
   whether the branch should still be cleaned up.
 
-Record `headRefName`; every later step operates on that branch.
+Record `number` and `headRefName`; every later step operates on that PR and
+branch.
 
 ### 2 — Check for a linked worktree
 
@@ -58,13 +60,18 @@ git pull --ff-only
 ### 4 — Delete the merged branch
 
 First make sure no backgrounded command (a push, a check run) is still
-running against the branch. Then confirm nothing on it is unmerged:
+running against the branch. Then confirm the merged PR held every commit on
+it. GitHub keeps the PR's last commit at `pull/<number>/head`, even after the
+remote branch is deleted:
 
 ```bash
-git log <headRefName> ^origin/main --oneline
+git fetch origin pull/<number>/head
+git log <headRefName> ^FETCH_HEAD ^origin/main --oneline
 ```
 
-A non-empty result is a commit about to be abandoned; stop and ask.
+A non-empty result is a commit the PR never merged, about to be abandoned;
+stop and ask. Comparing with `origin/main` alone proves nothing here, because
+after a squash it lists every commit on the branch.
 
 If Step 2 found a linked worktree, remove it before the branch (git refuses
 to delete a checked-out branch). Confirm with the user before `remove` or
@@ -77,25 +84,36 @@ git worktree remove <worktree-path>         # confirm first
 git worktree prune
 ```
 
-Then delete the branch:
+Then delete the branch, once the user confirms:
 
 ```bash
-git branch -d <headRefName>
+git branch -D <headRefName>
 ```
 
-If `git branch -d` refuses, the branch is not merged into `main`. Never
-force-delete it with `-D`: report why and ask the user. Never delete an
-unmerged branch.
+It takes `-D` because `git branch -d` looks for the branch's own commits in
+its upstream or in `main`, so it refuses a squashed branch once the remote
+copy is gone. `-D` checks nothing: use it only when Step 1 showed `MERGED` and
+the `git log` above printed nothing. Never delete an unmerged branch.
 
 ### 5 — Prune and sweep other merged branches
 
 ```bash
 git fetch --prune
-git branch --merged main
+git branch -vv
 ```
 
-Delete other local branches listed by `--merged` (except `main`) with
-`git branch -d`, after showing the user the list. Leave anything not listed.
+A branch marked `: gone]` lost its remote copy, which GitHub deletes on merge.
+That makes it a candidate, not proof, because a closed PR's branch can be
+deleted too. `git branch --merged main` misses squashed branches, so look up
+each candidate's PR instead:
+
+```bash
+gh pr list --state merged --head <branch> --json number,mergedAt
+```
+
+If it lists a PR, run the Step 4 check with that number. Show the user the
+branches that pass, and delete them as in Step 4 once they confirm. Leave
+every other branch.
 
 ### 6 — Report
 
