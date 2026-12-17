@@ -72,7 +72,10 @@ The `guard-git-push-signed` hook blocks pushing unsigned commits. Never
 
 Read `git log origin/main..HEAD --oneline`. The title is a Conventional
 Commit summarizing the PR as a whole: `<type>(<scope>): <subject>`,
-imperative, lowercase, ≤ 70 chars.
+imperative, lowercase, ≤ 70 chars. The `main` merge queue squashes the pull
+request into one commit named after its title, so the title is what reaches
+the release notes and sets the version bump: a breaking change needs its `!`
+there.
 
 Read `.github/pull_request_template.md` and fill it in: the "What and why"
 section in prose, and tick only the checklist items you actually verified.
@@ -97,9 +100,11 @@ gh pr checks
 If `mergeable` is `CONFLICTING`, resolve it. Report the PR URL and the check
 status to the user, and say it needs a code-owner approval from someone other
 than the author. Do **not** merge and do **not** enable auto-merge unless the
-user explicitly asks; if they do, PRs here land as merge commits
-(`gh pr merge --merge`), never squash. After it merges, `finishing-work`
-takes over. On a red check, use `triaging-ci`.
+user explicitly asks; if they do, run `gh pr merge <number>`, which adds the
+PR to the `main` merge queue. Pass no merge method, because the queue sets it.
+Run before the required checks and the approval are in, the command turns on
+auto-merge instead, so it needs the same explicit ask. After it merges,
+`finishing-work` takes over. On a red check, use `triaging-ci`.
 
 ## Notes
 
