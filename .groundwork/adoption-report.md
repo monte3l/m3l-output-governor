@@ -74,7 +74,7 @@ None.
 - `README.md` is the user-facing spec; `CONTRIBUTING.md` covers commits, standards, testing, releases.
 - `docs/`: governance, roadmap, architecture, assurance case, decisions (ADR template).
 - `UNVERIFIED.md` records live checks and open items; `evals/results.md` records the three P4 runs.
-- The docs site (`output-governor.monte3l.com`) is built by the vendored `design/source/docs-kit` from `docs.config.mjs`.
+- The docs site that this report first listed is retired. The docs are the Markdown in this repository, read on GitHub.
 
 ## Baseline caps after a merge (approximate)
 
