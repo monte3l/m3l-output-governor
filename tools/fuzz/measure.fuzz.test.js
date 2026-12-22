@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 
 import { measure } from '../../scripts/measure.mjs'
 
@@ -47,8 +47,8 @@ const assertCounts = r => {
   for (const v of NUMBER_FIELDS(r)) assert.ok(typeof v === 'number' && Number.isFinite(v) && v >= 0, `not a count: ${v}`)
 }
 
-test('any transcript, however malformed, is read as one session of finite counts', () => {
-  fc.assert(fc.property(fc.array(line, { maxLength: 12 }), lines => {
+test('any transcript, however malformed, is read as one session of finite counts', async () => {
+  await fc.assert(fc.property(fc.array(line, { maxLength: 12 }), lines => {
     const r = measure([write(lines)])
     assert.equal(r.sessions, 1)
     assertCounts(r)
@@ -84,8 +84,8 @@ const transcript = turns => {
   return lines
 }
 
-test('exact totals equal the sum of usage over distinct message ids', () => {
-  fc.assert(fc.property(fc.array(turn, { maxLength: 8 }), turns => {
+test('exact totals equal the sum of usage over distinct message ids', async () => {
+  await fc.assert(fc.property(fc.array(turn, { maxLength: 8 }), turns => {
     const r = measure([write(transcript(turns))])
     const total = key => turns.reduce((s, t) => s + t.usage[key], 0)
     assert.equal(r.requests, turns.length)
@@ -98,16 +98,16 @@ test('exact totals equal the sum of usage over distinct message ids', () => {
   }))
 })
 
-test('the report holds counts and tool names only, never transcript text', () => {
-  fc.assert(fc.property(fc.array(turn, { minLength: 1, maxLength: 6 }), turns => {
+test('the report holds counts and tool names only, never transcript text', async () => {
+  await fc.assert(fc.property(fc.array(turn, { minLength: 1, maxLength: 6 }), turns => {
     const r = measure([write(transcript(turns))])
     assert.ok(!JSON.stringify(r).includes(MARKER), 'transcript text reached the report')
     for (const k of Object.keys(r.estimated.toolResultTokensByTool)) assert.ok(TOOLS.includes(k), `unexpected key ${k}`)
   }))
 })
 
-test('the gate counts exactly the Bash results at or over it, and never more for a higher gate', () => {
-  fc.assert(fc.property(fc.array(turn, { maxLength: 8 }), fc.integer({ min: 1, max: 20_000 }), fc.integer({ min: 1, max: 20_000 }), (turns, a, b) => {
+test('the gate counts exactly the Bash results at or over it, and never more for a higher gate', async () => {
+  await fc.assert(fc.property(fc.array(turn, { maxLength: 8 }), fc.integer({ min: 1, max: 20_000 }), fc.integer({ min: 1, max: 20_000 }), (turns, a, b) => {
     const [low, high] = a <= b ? [a, b] : [b, a]
     const file = write(transcript(turns))
     const bash = turns.flatMap(t => t.calls).filter(c => c.tool === 'Bash').map(c => Math.max(c.chars, MARKER.length + c.secret.length))
