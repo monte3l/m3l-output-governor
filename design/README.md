@@ -6,8 +6,8 @@ repository no longer publishes a docs site, so the copy now sets the Markdown
 rules below and is checked against its `SHA256SUMS`.
 
 - **Source:** [github.com/monte3l/m3l-design](https://github.com/monte3l/m3l-design)
-- **Version copied:** `v1.8.0`
-- **Last re-synced:** 2026-12-16
+- **Version copied:** `v1.8.1`
+- **Last re-synced:** 2026-12-23
 - **Date adopted:** 2026-10-19
 - **Tier:** vendored. Earlier the repository followed the content tier, while
   it had no CSS, fonts or rendered pages.
