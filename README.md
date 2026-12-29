@@ -187,7 +187,7 @@ Closed 30).
   `"engines": { "claude-code": ">=2.1.323" }`, and 2.1.323 is the first version
   that reads the field. Claude Code 2.0.15 to 2.1.75 reject a manifest that
   carries it (see the
-  [plugins reference](https://code.claude.com/docs/en/plugins-reference)). The
+  [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference)). The
   two levers this README discusses have lower floors of their own: 2.1.237 for
   the Concise output style and 2.1.261 for `bashOutputMaxChars`. The plugin was
   first tested on 2.1.303 and 2.1.304, and CI runs the version pinned in

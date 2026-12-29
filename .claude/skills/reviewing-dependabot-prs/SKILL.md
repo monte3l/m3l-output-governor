@@ -22,16 +22,26 @@ always held for a human look, checks or no checks.
   7-day cooldown), `npm` for `/tools/ci` (pins
   `@anthropic-ai/claude-code`) and `npm` for `/tools/fuzz` (pins
   fast-check), both with a 1-day cooldown. All use the `ci` commit prefix, so
-  titles read `ci: bump <package> from <old> to <new>`.
-- **A `ci-tools` bump changes the Claude Code version CI validates against**
+  titles read `ci: Bump <package> from <old> to <new>`.
+- **Patch and minor updates are grouped and merge themselves.** They arrive as
+  one `minor-and-patch` PR per ecosystem entry each week, and
+  `dependabot-automerge.yml` approves it and turns on auto-merge. GitHub merges
+  it once the required checks pass. A major update is a PR of its own, gets the
+  `major-update` label and waits for a person.
+- **So this skill is for the PRs left open**: a major update, a PR with a
+  failing check, and one the auto-merge workflow held, for example because
+  someone else pushed a commit to it. A green patch or minor PR with auto-merge
+  on needs nothing: report it as merging by itself.
+- **A `/tools/ci` bump changes the Claude Code version CI validates against**
   (`claude plugin validate --strict .`). Even at patch/minor, tell the user to
   read the Claude Code changelog before merging.
 - **A `github-actions` bump must keep the full commit SHA pin with its version
   comment** (`uses: owner/repo@<sha> # vX`). Check the diff; `workflow-lint`
   (actionlint + zizmor) is the backstop. A tag-only pin is a hold.
-- **Required check** is `verify` (aggregate of `checks`, `plugin`, `dco`). Other
-  workflows (`dependency-review`, `reuse`, `gitleaks`, `workflow-lint`) also
-  appear in the rollup and count toward red/green.
+- **Required checks** are `verify` (aggregate of `checks`, `node-lts-1`,
+  `node-lts-2`, `fuzz`, `plugin` and `dco`), `Dependency Review`, `Gitleaks`,
+  `DCO sign-off`, `Commit lint` and the CodeQL results. Other workflows (`reuse`,
+  `workflow-lint`) also appear in the rollup and count toward red/green.
 - **The DCO check lets Dependabot PRs carry the bot as author**, so a missing
   human sign-off on one is expected, not a failure.
 
@@ -41,7 +51,7 @@ always held for a human look, checks or no checks.
 
 ```bash
 gh pr list --search "author:app/dependabot" --state open --limit 100 --json \
-  number,title,headRefName,isDraft,mergeable,statusCheckRollup
+  number,title,body,labels,autoMergeRequest,headRefName,isDraft,mergeable,statusCheckRollup
 ```
 
 `--limit 100` avoids `gh pr list`'s 30-result default silently truncating a
@@ -63,9 +73,12 @@ compare them as semver:
   segment as breaking, so `0.3.0 -> 0.4.0` is major, not minor). A major
   bump is a breaking-change risk by definition, regardless of check status.
 - **minor**/**patch**: lower risk, but still gated on checks (next step).
-- **unparseable** (a non-semver ecosystem, a grouped-update PR covering
-  several packages, or a title that doesn't match the pattern even with the
-  prefix/case allowance above): mark it **unknown** and never guess a risk
+- **grouped** (the title names a group, or several packages, instead of one
+  version pair): read each `from <old> to <new>` line in the PR body and use the
+  **largest** bump among them. If any package's versions cannot be read, the
+  whole PR is unknown.
+- **unparseable** (a non-semver ecosystem, or a title and body that don't
+  give the versions even with the prefix/case allowance above): mark it **unknown** and never guess a risk
   level for it -- always propose _hold_ for a human look, and say why
   parsing failed.
 
@@ -95,7 +108,8 @@ true`) is never proposed for merge either.
 
 | Bump level          | Checks    | Mergeable        | Draft | Proposal                                              |
 | ------------------- | --------- | ---------------- | ----- | ----------------------------------------------------- |
-| patch/minor         | green     | yes              | no    | **merge**                                             |
+| patch/minor, auto-merge on | not red | yes        | no    | **none** -- it merges by itself                       |
+| patch/minor         | green     | yes              | no    | **merge** -- say why auto-merge is off, if known      |
 | patch/minor         | red       | any              | no    | **hold** -- name the failing check                    |
 | patch/minor         | pending   | any              | no    | **hold** -- checks still running, re-check later      |
 | patch/minor         | no checks | any              | no    | **hold** -- no CI configured, needs a human look      |

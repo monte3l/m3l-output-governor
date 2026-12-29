@@ -50,11 +50,10 @@ report the tool's own label rather than forcing it into one of the four).
 
 ### 2b — Check SECURITY.md before calling anything new
 
-Read the "Accepted OpenSSF Scorecard findings" table in `SECURITY.md`
-(Branch-Protection, Code-Review, Maintained, Fuzzing). A Scorecard alert that
-matches a row is a known, deliberately dismissed finding: report it as
-accepted and cite the row, not as new. The Best Practices badge alert is a
-real gap and stays open. Do not suggest fixing Branch-Protection into a
+Read the "Accepted OpenSSF Scorecard findings" table in `SECURITY.md`. A
+Scorecard alert that matches a row is a known, deliberately dismissed finding:
+report it as accepted and cite the row, not as new. An alert for a check with no
+row is new. The table is the only list, so do not work from memory of it. Do not suggest fixing Branch-Protection into a
 standing bypass; `SECURITY.md` says not to.
 
 ### 3 — Map each alert to file:line

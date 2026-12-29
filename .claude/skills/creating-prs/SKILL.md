@@ -34,19 +34,23 @@ before the review.
 
 ```bash
 git fetch origin
-git rebase origin/main
+git rebase origin/main   # only while the branch has never been pushed
+git merge origin/main    # once it has been pushed
 ```
+
+Run one of the two. A rebase rewrites the commits, so a branch that is already
+on GitHub would then need a force-push, which this repository never does. The
+merge queue squashes the pull request, so the merge commit leaves no trace on
+`main`.
 
 ### 3 — Run the quality gate
 
-These are the commands CI's `verify` runs:
-
-```bash
-node --test "tests/*.test.mjs"          # a bare tests/ directory fails on Node 24
-claude plugin validate --strict .
-node tools/ci/check.mjs
-command -v reuse >/dev/null && reuse lint   # only if reuse is installed
-```
+Run every row of the first table under "Commands" in `.claude/CLAUDE.md`, in
+order. That table is the full check and the only list to keep current, so it is
+not repeated here. The property tests need
+`npm ci --prefix tools/fuzz --ignore-scripts` first. Run `reuse lint` too where
+`reuse` is installed, because `reuse.yml` checks it. If a command cannot run on
+this machine, say which one and why in the pull request.
 
 CI uses the Claude Code version pinned in `tools/ci/`
 (`npm ci --prefix tools/ci`, then put its `node_modules/.bin` first on
@@ -68,7 +72,8 @@ git push -u origin <branch>
 ```
 
 The `guard-git-push-signed` hook blocks pushing unsigned commits. Never
-`--force` a shared branch; after a rebase use `--force-with-lease`.
+force-push, `--force-with-lease` included. If the push is rejected because the
+remote branch has commits you lack, fetch and merge them, then push again.
 
 ### 6 — Title and body
 

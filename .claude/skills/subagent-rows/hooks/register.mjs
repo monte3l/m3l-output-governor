@@ -1,8 +1,8 @@
 /**
  * subagent-rows: a Claude Code mod that draws each subagent row in the agent
  * panel (code.claude.com/docs/en/plugins/mods/reference#render-sites,
- * `AgentRow`, Claude Code v2.1.326+). It replaces the deprecated
- * `subagentStatusLine` setting.
+ * `AgentRow`, Claude Code v2.1.326+). It replaces the
+ * `subagentStatusLine` setting, which Claude Code 2.1.323 removed.
  *
  * The hook receives the agent's fields on `e.props` (`name`, `type`, `effort`,
  * `startTime` in epoch milliseconds, `tokenCount`, `contextWindowSize`,

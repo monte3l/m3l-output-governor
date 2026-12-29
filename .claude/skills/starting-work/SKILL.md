@@ -35,7 +35,7 @@ git status --porcelain               # is the tree already dirty?
 node --version                       # compare the major with .node-version
 ```
 
-- If the Node major differs from `.node-version` (24), say so before any
+- If the Node major differs from `.node-version`, say so before any
   test run: the unit tests and the coverage gate assume that major.
 
 - A detached HEAD on the `main` commit counts as `main`.
