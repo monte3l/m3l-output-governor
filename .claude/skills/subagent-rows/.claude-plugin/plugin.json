@@ -1,7 +1,7 @@
 {
   "name": "subagent-rows",
   "version": "1.0.0",
-  "description": "Renders each subagent row in the agent panel as label, effort, token usage and elapsed time. Replaces the deprecated subagentStatusLine setting.",
+  "description": "Renders each subagent row in the agent panel as label, effort, token usage and elapsed time. Replaces the subagentStatusLine setting, which Claude Code 2.1.323 removed.",
   "author": {
     "name": "Project maintainers"
   }

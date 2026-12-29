@@ -28,16 +28,15 @@ genuinely torn between the two, default to `research` — it's cheaper and
 faster — and say in the answer that a full `refresh` sweep is available if
 the question turns out to implicate more than the one facet asked about.
 
-**Must only run in the main (hub) agent, never inside a subagent** — it ends
-in `EnterPlanMode` (refresh) or dispatches other agents (either mode), which a
-spoke cannot do: every spoke sets `disallowedTools: Agent`, and Claude Code otherwise
-lets a subagent spawn its own, three layers deep by default
-(`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
+**Must only run in the main (hub) agent, never inside a subagent.** Both modes
+dispatch other agents, and no agent in `.claude/agents/` can: none has the
+`Agent` tool. Refresh mode also ends in `EnterPlanMode`, which needs the session
+the user is in.
 
 **No files are written by this skill itself** in research mode by default;
 refresh mode writes to exactly one file, the tracker, in Step 5 (it creates
 `.claude/research/harness-refresh.md` on the first run). `.claude/**` is
-excluded from the P4 eval fixture and the docs-site check, which is why the
+excluded from the P4 eval fixture, which is why the
 tracker and notes live here and not under `docs/`.
 
 ## Authority (read this before either mode)
@@ -98,8 +97,14 @@ An interview-derived emphasis tells this skill which facet to research
    Missing tracker/facet → first run, `NEW` only. Then read the allowlist
    file; state today's date; derive a run directory
    `<scratchpad>/harness-refresh-<date>/`.
-2. **Build the delta.** `WebFetch` the Claude Code CHANGELOG, extract
-   entries newer than the recorded version. An unreachable source is a
+2. **Build the delta.** Download the raw CHANGELOG
+   (`https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md`)
+   to the run directory and extract every entry newer than the recorded version
+   with a small script. Do not use `WebFetch` for it: the file is over 1.7
+   million characters, and `WebFetch` returns only the start, summarized. In the
+   sandbox, a Node script that uses `fetch` needs `NODE_USE_ENV_PROXY=1` on that
+   one command. A docs page downloads the same way, as Markdown, from
+   `https://code.claude.com/docs/en/<page>.md`. An unreachable source is a
    coverage gap, not a blocker. With an `unset` tracker there is no recorded
    version to start from, so the delta has no lower bound: read as far back as
    the fetch returns, and write the oldest version you actually read into the

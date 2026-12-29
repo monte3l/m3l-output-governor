@@ -28,7 +28,7 @@ the room.
 ```bash
 git diff --staged             # the files about to be committed
 git diff                      # unstaged context (reference only)
-git log main..HEAD --oneline  # commits already on this branch
+git log origin/main..HEAD --oneline  # commits already on this branch
 ```
 
 The staged diff is the source of truth; the log prevents duplicate subjects.
@@ -71,11 +71,12 @@ Write one or two short prose paragraphs, not a bullet list: first what
 changed, then why it was needed and any constraint a reviewer could not infer
 from the diff. Do not add a semver line.
 
-End with the provenance trailer, using the exact model name your session
-reports (the session's own system reminder gives the line):
+End with the provenance trailer. Copy the `Co-Authored-By:` line that the
+session's system reminder gives, word for word. Do not add a model name to it.
+For example:
 
 ```
-Co-Authored-By: Claude <model name> <noreply@anthropic.com>
+Co-Authored-By: Claude Code <noreply@anthropic.com>
 ```
 
 Never add a `Claude-Session:` or any other `Claude-*` trailer.
@@ -94,7 +95,7 @@ git commit -s -m "$(cat <<'EOF2'
 
 <body, omitted when not needed>
 
-Co-Authored-By: Claude <model name> <noreply@anthropic.com>
+Co-Authored-By: Claude Code <noreply@anthropic.com>
 EOF2
 )"
 ```
@@ -121,5 +122,5 @@ claude plugin validate --strict compares the two strings, so a drifted
 marketplace description failed the plugin lane even though the manifest
 itself was valid. The marketplace entry now carries the same text.
 
-Co-Authored-By: Claude <model name> <noreply@anthropic.com>
+Co-Authored-By: Claude Code <noreply@anthropic.com>
 ```

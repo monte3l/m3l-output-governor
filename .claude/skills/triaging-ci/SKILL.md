@@ -57,17 +57,21 @@ Match the failing workflow and job, then reproduce locally:
 
 | Workflow / job | Local repro |
 | --- | --- |
-| `verify.yml` / `checks` | `node --test "tests/*.test.mjs"` and `node tools/ci/check.mjs` |
-| `verify.yml` / `plugin` | `npm ci --prefix tools/ci`, put `tools/ci/node_modules/.bin` first on `PATH`, then `claude plugin validate --strict .` |
-| `verify.yml` / `dco` | `git log --format='%h %an <%ae> %(trailers:key=Signed-off-by)' origin/main..HEAD`; fix with `git commit --amend -s` or `git rebase --signoff origin/main` |
+| `verify.yml` / `checks` | Four steps, each with its command in the first table under "Commands" in `.claude/CLAUDE.md`: the unit tests with the 80% coverage gate, `editorconfig-checker`, `node --test ".claude/tests/*.test.mjs"` and `node tools/ci/check.mjs` |
+| `verify.yml` / `node-lts-1`, `node-lts-2` | On Node 24 and Node 22: `node --test "tests/*.test.mjs"` and `node tools/ci/check.mjs` |
+| `verify.yml` / `fuzz` | `npm ci --prefix tools/fuzz --ignore-scripts`, then `node --test "tools/fuzz/*.test.js"` |
+| `verify.yml` / `plugin` | `npm ci --prefix tools/ci`, put `tools/ci/node_modules/.bin` first on `PATH`, then `claude plugin validate --strict .` and `node tools/ci/check-plugin-metadata.mjs --repo monte3l/m3l-output-governor` |
+| `verify.yml` / `dco` | `git log --format='%h %an <%ae> %(trailers:key=Signed-off-by)' origin/main..HEAD`; before the first push, fix with `git commit --amend -s` or `git rebase --signoff origin/main`. After it, both need a force-push, which this repository never does: report it and let the user choose |
+| `commit-lint.yml` | No local command. It checks the pull request title and every non-merge commit subject on the branch, so a new title does not fix a bad subject |
 | `verify.yml` / `verify` | Aggregate job; it fails when a lane above failed, so triage that lane |
 | `reuse.yml` | `reuse lint` |
 | `workflow-lint.yml` | `actionlint` and `zizmor .github/workflows` |
 | `gitleaks.yml`, `dependency-review.yml`, `scorecard.yml` | No local repro; read the log for the flagged secret, dependency or check |
 
-Only `verify` is documented as a required check. The docs-parity failures
-name what drifted (README or `evals/results.md` versus code and committed
-runs): fix the page, never the vendored kit. If the failing step is not in
+The `main` ruleset requires `verify`, `Dependency Review`, `Gitleaks`,
+`DCO sign-off`, `Commit lint` and the CodeQL code-scanning results. The
+docs-parity failures name what drifted (README or `evals/results.md` versus
+code and committed runs): fix the page, never the check. If the failing step is not in
 the table, read the workflow file for its command.
 
 ### 4 — Report the diagnosis
