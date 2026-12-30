@@ -144,7 +144,7 @@
   "osps_br_01_01_status": "Met",
   "osps_br_01_01_justification": "No workflow interpolates event metadata into a script: values reach `run:` steps through `env:`. zizmor, which flags template injection, runs in CI and reports no findings.",
   "osps_br_01_03_status": "Met",
-  "osps_br_01_03_justification": "No workflow uses `pull_request_target` or `workflow_run`. Pull-request workflows hold read-only tokens and no secrets, except the org Gitleaks license, which the Gitleaks job needs.",
+  "osps_br_01_03_justification": "A pull request from a fork gets a read-only token and no secrets, and no workflow uses `pull_request_target`. failure-notice.yml is the one `workflow_run`: it has no checkout and no action, and skips a run from a fork. Two pull-request workflows name a secret: gitleaks.yml the Gitleaks license, and dependabot-automerge.yml the Dependabot App keys, which only a run that Dependabot starts can read and which it uses without checking out code. One pull-request job has a write permission: labeler.yml has `pull-requests: write`, and it runs no code from the pull request.",
   "osps_br_03_01_status": "Met",
   "osps_br_03_01_justification": "Every official project URL (the repository, the issue tracker and the security advisory form) is served over HTTPS by GitHub.",
   "osps_br_03_02_status": "Met",

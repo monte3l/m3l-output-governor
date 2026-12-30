@@ -42,7 +42,7 @@ credentials. The architecture is in [Architecture](architecture.md).
 | `measure.mjs` argument parsing and `--project` path building | Command-line arguments and two environment variables | The path is built from the current directory and read only |
 | The skill's injected command | None from the user beyond the fixed command | Runs only through the pre-approved pattern |
 | `p4.mjs` child processes | Fixed arguments and a scratch directory | Spawns `claude` and `git` with an argument array, never a shell string |
-| CI workflows | Pull request branches and metadata | Read-only tokens, values passed through `env:` |
+| CI workflows | Pull request branches and metadata | Read-only tokens with the exceptions under [Trust boundaries](#trust-boundaries), values passed through `env:` |
 
 ## Trust boundaries
 
@@ -56,8 +56,15 @@ credentials. The architecture is in [Architecture](architecture.md).
 4. **Contributor to `main`.** Pull requests are limited to collaborators, and the
    ruleset needs signed commits, one approval from someone other than the author
    and the required checks.
-5. **CI to credentials.** No workflow uses `pull_request_target` or
-   `workflow_run`. Pull request workflows hold read-only tokens.
+5. **CI to credentials.** No workflow uses `pull_request_target`.
+   `failure-notice.yml` is the one `workflow_run`: it has no checkout and no
+   action, reads event data only through `env:`, and skips a run from a fork. A
+   pull request from a fork gets a read-only token and no stored secret. Pull
+   request workflows hold a read-only `GITHUB_TOKEN`, except `labeler.yml`, which
+   has `pull-requests: write` and runs no code from the pull request. Two of them
+   name a stored secret: `gitleaks.yml` the Gitleaks license, and
+   `dependabot-automerge.yml` the Dependabot App keys, which only a run that
+   Dependabot starts can read and which it uses without checking out code.
 
 ## Secure design principles applied
 

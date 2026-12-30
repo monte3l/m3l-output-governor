@@ -118,7 +118,9 @@ credentials the repository's automation uses.
 | `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, read by the jobs of the two shared release workflows, which run in that environment | A GitHub App, installed in every organization repository, that opens the release pull request, tags the released commit, creates the draft release, publishes it and tells `m3l-plugins`. Each job mints its own token, which lasts an hour. The prepare token is limited to this repository with `contents: write`, `pull-requests: write` and `workflows: write`. The publish token is limited to this repository with `contents: write` and `workflows: write`, and is made just before the publish step. The token that tells `m3l-plugins` is limited to that repository with `contents: write`. `workflows: write` is needed because GitHub refuses to create or publish a release without it when a workflow file changed on `main` after the released commit, and `GITHUB_TOKEN` cannot have it |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The `docs-cloudflare` environment. No workflow reads them since this repository stopped publishing a docs site (tracker: M3L-298) | Nothing here. They are deleted with the environment |
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, used by `environments.yml` | A GitHub App that deletes stale deployment environments |
-| `GITLEAKS_LICENSE` | Organization secret shared with this repository | A free license for the Gitleaks action. It reads nothing in the repository |
+| `DEPENDABOT_APP_CLIENT_ID`, `DEPENDABOT_APP_PRIVATE_KEY` | Organization Dependabot secrets, which only a run that Dependabot starts can read. `dependabot-automerge.yml` passes them to the shared `dependabot-merge.yml` in `monte3l/.github` | A GitHub App that approves a patch or minor Dependabot update and turns on auto-merge. The token it mints is limited to this repository with `contents: write`, `pull-requests: write` and `workflows: write`, and lasts an hour |
+| `SLACK_ALERTS_WEBHOOK_URL` | The `slack-alerts` environment, limited to `main`, used by `failure-notice.yml` | An incoming webhook that posts one line to a Slack channel when a workflow run on `main` fails or times out. It reads nothing |
+| `GITLEAKS_LICENSE` | Organization secret shared with this repository, used by `gitleaks.yml` | A free license for the Gitleaks action. It reads nothing in the repository |
 | `GITHUB_TOKEN` | Created for each run, with the `permissions:` the workflow or job sets | In `release.yml`, the `assets` job holds `contents: write` to attach the assets to the draft, and `id-token: write` and `attestations: write` to attest the tarball. The publish job holds `contents: write` to find the draft, and publishes with the release App's token instead |
 
 No workflow holds an Anthropic API key. The live eval uses whichever credential
@@ -130,18 +132,24 @@ a workflow log, an issue or a message. Secret scanning, push protection and
 Gitleaks refuse a commit that contains one. Betterleaks runs beside Gitleaks in
 `secret-scan.yml` (`.betterleaks.toml`) and needs no secret.
 
-**Accessing.** A workflow gets a credential only by name, through `env:` or
-`with:` on the one step that needs it, and never through `secrets: inherit`. A
-pull request workflow gets none, except the Gitleaks license. Only the two
-organization owners can read or change a secret.
+**Accessing.** A workflow gets a credential only by name, and never through
+`secrets: inherit`: through `env:` or `with:` on the one step that needs it, or
+through `secrets:` on the job that calls a shared workflow. Two pull request
+workflows name a stored secret: `gitleaks.yml` the Gitleaks license, and
+`dependabot-automerge.yml` the Dependabot App keys, which it uses without
+checking out code. A pull request from a fork gets no stored secret. No workflow
+uses `pull_request_target`. `failure-notice.yml` is the one `workflow_run`: it
+has no checkout and no action, reads event data only through `env:`, and skips a
+run from a fork. Only the two organization owners can read or change a secret.
 
 **Rotating.** Each GitHub App's private key is rotated at
 least once a year, and the Gitleaks license is renewed annually. The old value
 is revoked when the new one is in place. GitHub shows no expiry date for the App
-keys, so they are rotated by hand, with `bin/env-secrets.sh set NAME` in
-`monte3l/.github`, which writes a key to the environment of every repository that
-has one. The App keys were
-last rotated on 2026-12-01 and are next due on 2027-12-01.
+keys, so they are rotated by hand. For the release and janitor Apps that is
+`bin/env-secrets.sh set NAME` in `monte3l/.github`, which writes a key to the
+environment of every repository that has one. Those two keys were last rotated on
+2026-12-01 and are next due on 2027-12-01. An owner stores the Dependabot App's
+key in the organization's Dependabot secrets, which that script does not write.
 
 **If one is exposed.** The owner revokes it at once, rotates it, checks the
 workflow runs and the provider's audit log for use, and publishes an advisory if
