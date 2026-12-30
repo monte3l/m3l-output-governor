@@ -77,6 +77,8 @@ its Security tab. None has been published so far.
 | Dependency Review (`dependency-review.yml`) | Dependencies a pull request adds or changes: known vulnerabilities and licenses | Fails the pull request on a `high` or `critical` vulnerability, or a license outside the allow list |
 | Dependabot | Pinned Actions and the CI tools in `tools/ci/` and `tools/fuzz/` | A bump arrives as a pull request after a cooldown. A `critical` or `high` advisory is merged as soon as its checks pass |
 | CodeQL (default setup) | Static analysis of the JavaScript and the workflows, on every push and pull request | A required check, so a finding blocks the merge |
+| Gitleaks (`gitleaks.yml`) | Secrets in the commits of a pull request or a push to `main`, and weekly in the full history | A required check, so a finding blocks the merge |
+| Secret scan (`secret-scan.yml`), run by Betterleaks | The same commits, and weekly the full history with merge commits and commit messages | Fails its check, which is not required on `main` yet. It runs beside Gitleaks, which stays the required one |
 | zizmor and actionlint | The workflows | Fail the `workflow-lint` check |
 | fast-check property tests (`tools/fuzz/`, the `fuzz` lane of `verify.yml`) | `scripts/measure.mjs` on generated transcripts, malformed ones included: it never throws and reports only finite counts, its exact totals match the usage it was given, no transcript text reaches the report, and the Bash gate counts exactly the results at or over it | Part of the required `verify` check, so a failing property blocks the merge. A failure prints the seed and the shrunk counterexample to replay it |
 
@@ -125,7 +127,8 @@ No workflow holds an Anthropic API key. The live eval uses whichever credential
 **Storing.** A credential lives only in GitHub's secret store, or in the
 maintainer's password manager. It is never written to a file in the repository,
 a workflow log, an issue or a message. Secret scanning, push protection and
-Gitleaks refuse a commit that contains one.
+Gitleaks refuse a commit that contains one. Betterleaks runs beside Gitleaks in
+`secret-scan.yml` (`.betterleaks.toml`) and needs no secret.
 
 **Accessing.** A workflow gets a credential only by name, through `env:` or
 `with:` on the one step that needs it, and never through `secrets: inherit`. A
@@ -186,6 +189,11 @@ resolves to is the one the tag points at.
 > proposes bumps after a one-day cooldown (`/tools/ci` in `dependabot.yml`), and
 > the job holds read-only permissions and no repository secrets. The metadata
 > check gets the read-only `GITHUB_TOKEN` after `npm ci`.
+
+`secret-scan.yml` downloads the Betterleaks release archive and checks it against
+a SHA-256 written in the workflow before it unpacks it. The job holds read-only
+permissions and no secrets. Dependabot does not read that pin, so it is moved by
+hand, version and digest together.
 
 ## Accepted OpenSSF Scorecard findings
 

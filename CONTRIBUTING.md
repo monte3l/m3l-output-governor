@@ -60,7 +60,7 @@ To run your checkout instead, start a session with `claude --plugin-dir .`.
 | When | What runs |
 | --- | --- |
 | Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node tools/ci/check.mjs` |
-| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Gitleaks, REUSE, actionlint, zizmor and commit lint run beside it |
+| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Gitleaks, Secret scan (Betterleaks), REUSE, actionlint, zizmor and commit lint run beside it |
 | Never in CI | `node evals/p4.mjs --live` and `claude plugin eval`, because they are billed |
 
 ## Dependencies
@@ -68,6 +68,8 @@ To run your checkout instead, start a session with `claude --plugin-dir .`.
 The plugin and its scripts use no package. The only packages are the CI tools in
 `tools/ci/` (the pinned Claude Code) and `tools/fuzz/` (the pinned
 fast-check for the property tests), each pinned by a committed lockfile and installed with `npm ci`.
+CI also downloads one tool that is not a package, the Betterleaks scanner: its
+version and SHA-256 are pinned in `secret-scan.yml` and moved by hand.
 Every GitHub Action is pinned by commit SHA, and a repository setting allows only
 a short list of them. Dependabot proposes bumps weekly after a cooldown, and
 Dependency Review fails a pull request that adds a high-severity vulnerability or

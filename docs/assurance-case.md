@@ -81,8 +81,8 @@ credentials. The architecture is in [Architecture](architecture.md).
 | CWE-78 and CWE-94 command and code injection | The script runs no shell and no `eval`. The runner spawns with argument arrays. Workflows pass event values through `env:` | zizmor, CodeQL |
 | CWE-22 path traversal | `--project` builds one directory path from the current directory and only reads it | `projectDir`, tested |
 | CWE-400 uncontrolled resource use | Each live eval run has a budget cap and a timeout, and the run stops at the first error row | `evals/p4.mjs` |
-| CWE-798 hard-coded credentials | Secret scanning, push protection and Gitleaks on every push | `.github/workflows/gitleaks.yml` |
-| CWE-1357 untrusted components | Actions are pinned by commit SHA, the CI tools by lockfile hash, and Dependabot proposes bumps after a cooldown | `.github/dependabot.yml`, Scorecard |
+| CWE-798 hard-coded credentials | Secret scanning with push protection, and Gitleaks and Betterleaks on every pull request and push to `main` | `.github/workflows/gitleaks.yml`, `.github/workflows/secret-scan.yml` |
+| CWE-1357 untrusted components | Actions are pinned by commit SHA, the npm CI tools by lockfile hash, and Dependabot proposes bumps after a cooldown. The Betterleaks archive is checked against a SHA-256 before it is unpacked, and that pin is moved by hand | `.github/dependabot.yml`, `.github/workflows/secret-scan.yml`, Scorecard |
 | CWE-829 inclusion of untrusted functionality | A repository setting allows only listed actions and requires SHA pins | Actions permissions |
 
 ## Residual risks
