@@ -1,0 +1,10 @@
+# One value the default rules take for a secret, allowed only in its own file: the
+# name of a design-token extension, in the vendored design copy. The digest is the
+# finding's `match.fingerprint`, so the text is not repeated here.
+filter = '''
+attributes["path"] == "design/source/lib/design-tokens.mjs" &&
+crypto.sha256(finding["secret"]) == "18619aadebaafe462cd9db5eb381031ebe4b521aef3639df6f8760b874b030e8"
+'''
+
+[extend]
+useDefault = true
