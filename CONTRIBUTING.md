@@ -60,7 +60,7 @@ To run your checkout instead, start a session with `claude --plugin-dir .`.
 | When | What runs |
 | --- | --- |
 | Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node tools/ci/check.mjs` |
-| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Secret scan (Betterleaks), REUSE, actionlint, zizmor and commit lint run beside it |
+| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Secret scan (Betterleaks), REUSE and ScanCode run beside it. Dependency Review and commit lint run on pull requests only, and actionlint and zizmor only when a workflow changes |
 | Never in CI | `node evals/p4.mjs --live` and `claude plugin eval`, because they are billed |
 
 ## Dependencies
@@ -113,9 +113,10 @@ Releases follow Semantic Versioning, and the contract is defined under
 
 ## Releasing
 
-Releases are automatic. Only a collaborator merges, and a tag cannot be moved or
-deleted once the release is published (the org tags ruleset and immutable
-releases), so review the release pull request before you merge it.
+Releases are automatic. Only a collaborator merges the release pull request,
+and a tag cannot be moved or deleted once the release is published (the org tags
+ruleset and immutable releases), so review the release pull request before you
+merge it.
 
 1. Write Conventional Commits. `fix:` is a patch, `feat:` a minor, and `!` or a
    `BREAKING CHANGE:` footer a major. The `Commit lint` check fails a pull
