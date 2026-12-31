@@ -3,7 +3,8 @@
 **In short:** one maintainer makes the decisions on this project. What keeps
 that safe is process, not trust: every change, the maintainer's own included,
 goes through the same required checks, signed commits and a review by someone
-other than its author before it reaches `main`.
+other than its author before it reaches `main`. For a patch or minor Dependabot
+update, the auto-merge App gives that review.
 
 The model is a single maintainer with final say, sometimes called a BDFL
 (Benevolent Dictator For Life). There is no committee and no vote. This page
@@ -20,7 +21,8 @@ to take a concern. It may tighten those rules but never loosens them.
 - **Day-to-day changes** (fixes, docs, dependency bumps) are proposed as a pull
   request. The `main` ruleset needs one approval from someone other than the
   author, plus the required checks, and the merge queue squashes the pull
-  request into one commit. The empty bypass list means nobody can skip any of
+  request into one commit. The auto-merge App gives that approval for a patch or
+  minor Dependabot update. The empty bypass list means nobody can skip any of
   these.
 - **Changes to the contract** (the `measure.mjs` flags, exit codes and output
   fields, or the skill name, see
@@ -98,10 +100,10 @@ the kit's contents, because the repository is public.
 ## Bus factor
 
 Today the bus factor is **1**, stated plainly. The second owner reviews and
-approves every pull request and can run the repository settings, but is not an
-active co-maintainer who writes changes or drives a release end to end. Growing
-past 1 means the second owner doing both, which needs no new person. It is on
-the [roadmap](ROADMAP.md).
+approves every pull request the maintainer writes and can run the repository
+settings, but is not an active co-maintainer who writes changes or drives a
+release end to end. Growing past 1 means the second owner doing both, which needs
+no new person. It is on the [roadmap](ROADMAP.md).
 
 ## Gold-level criteria this project does not meet
 
@@ -121,6 +123,7 @@ that enri3l wrote. An App opened the other 28: giulmonte approved 14 of them
 all 96, but an App pull request that enri3l approves for their own release has
 no second human reviewer in effect. Counting only the pull requests a second
 person approved, the share is 82 of 96 (85%), still above the 50% the criterion
-asks for.
+asks for. Since 2026-12-07 the auto-merge App approves patch and minor Dependabot
+updates, so one of those can merge with no human reviewer.
 
 This is why the Silver badge, not Gold, is the target.
