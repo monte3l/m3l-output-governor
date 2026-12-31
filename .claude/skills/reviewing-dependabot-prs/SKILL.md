@@ -39,7 +39,7 @@ always held for a human look, checks or no checks.
   comment** (`uses: owner/repo@<sha> # vX`). Check the diff; `workflow-lint`
   (actionlint + zizmor) is the backstop. A tag-only pin is a hold.
 - **Required checks** are `verify` (aggregate of `checks`, `node-lts-1`,
-  `node-lts-2`, `fuzz`, `plugin` and `dco`), `Dependency Review`, `Gitleaks`,
+  `node-lts-2`, `fuzz`, `plugin` and `dco`), `Dependency Review`, `Secret scan`,
   `DCO sign-off`, `Commit lint` and the CodeQL results. Other workflows (`reuse`,
   `workflow-lint`) also appear in the rollup and count toward red/green.
 - **The DCO check lets Dependabot PRs carry the bot as author**, so a missing

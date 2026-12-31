@@ -60,7 +60,7 @@ To run your checkout instead, start a session with `claude --plugin-dir .`.
 | When | What runs |
 | --- | --- |
 | Before you push | `node --test "tests/*.test.mjs"`, `claude plugin validate --strict .` and `node tools/ci/check.mjs` |
-| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Gitleaks, Secret scan (Betterleaks), REUSE, actionlint, zizmor and commit lint run beside it |
+| On every pull request and every push to `main` | The `verify` workflow runs the unit tests with the coverage gate, the style check, the harness tests, the docs check, the fast-check property tests in `tools/fuzz/`, plugin validation, the plugin metadata check (`plugin.json` says what the GitHub repository says) and the DCO check. CodeQL, Dependency Review, Secret scan (Betterleaks), REUSE, actionlint, zizmor and commit lint run beside it |
 | Never in CI | `node evals/p4.mjs --live` and `claude plugin eval`, because they are billed |
 
 ## Dependencies

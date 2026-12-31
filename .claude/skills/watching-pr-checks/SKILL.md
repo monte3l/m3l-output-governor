@@ -50,7 +50,7 @@ field) is the ready-made summary each check reduces to: `pass`, `fail`,
   until the repository has CI wired up for this PR.
 
 The `main` ruleset requires the checks `verify` (which aggregates the lanes of
-`verify.yml`), `Dependency Review`, `Gitleaks`, `DCO sign-off` and `Commit
+`verify.yml`), `Dependency Review`, `Secret scan`, `DCO sign-off` and `Commit
 lint`, plus CodeQL code scanning. Other workflows (`reuse`, `workflow-lint`,
 and `scorecard` on `main`) report alongside them. `verify` going green is not
 the whole picture: name any other failing check too. Merging also needs
