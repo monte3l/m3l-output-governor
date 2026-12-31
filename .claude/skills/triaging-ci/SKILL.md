@@ -66,9 +66,9 @@ Match the failing workflow and job, then reproduce locally:
 | `verify.yml` / `verify` | Aggregate job; it fails when a lane above failed, so triage that lane |
 | `reuse.yml` | `reuse lint` |
 | `workflow-lint.yml` | `actionlint` and `zizmor .github/workflows` |
-| `gitleaks.yml`, `dependency-review.yml`, `scorecard.yml` | No local repro; read the log for the flagged secret, dependency or check |
+| `secret-scan.yml`, `dependency-review.yml`, `scorecard.yml` | No local repro; read the log for the flagged secret, dependency or check |
 
-The `main` ruleset requires `verify`, `Dependency Review`, `Gitleaks`,
+The `main` ruleset requires `verify`, `Dependency Review`, `Secret scan`,
 `DCO sign-off`, `Commit lint` and the CodeQL code-scanning results. The
 docs-parity failures name what drifted (README or `evals/results.md` versus
 code and committed runs): fix the page, never the check. If the failing step is not in
