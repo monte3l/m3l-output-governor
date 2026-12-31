@@ -44,10 +44,8 @@ to take a concern. It may tighten those rules but never loosens them.
 
 The two organization owners are the only people with access to sensitive
 resources: the repository settings and `main` ruleset, the release GitHub App
-credentials, the `docs-cloudflare` environment's Cloudflare token (which no
-workflow reads since the docs site was retired) and the organization-level
-`GITLEAKS_LICENSE` (which no workflow here reads any more, and which exists until
-it is deleted). The full list of those credentials is in
+credentials and the `docs-cloudflare` environment's Cloudflare token (which no
+workflow reads since the docs site was retired). The full list of those credentials is in
 [`SECURITY.md`](../SECURITY.md#secrets-and-credentials). There is no other
 collaborator. This list is updated in the same pull request that changes who
 has access.
