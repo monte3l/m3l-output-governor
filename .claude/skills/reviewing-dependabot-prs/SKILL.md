@@ -28,13 +28,19 @@ always held for a human look, checks or no checks.
   `dependabot-automerge.yml` approves it and turns on auto-merge. GitHub merges
   it once the required checks pass. A major update is a PR of its own, gets the
   `major-update` label and waits for a person.
-- **So this skill is for the PRs left open**: a major update, a PR with a
-  failing check, and one the auto-merge workflow held, for example because
-  someone else pushed a commit to it. A green patch or minor PR with auto-merge
-  on needs nothing: report it as merging by itself.
+- **An update to a sensitive tool or folder waits for a person, whatever its
+  size.** Here that is every `/tools/ci` bump, because Claude Code is a sensitive
+  tool. A patch or minor one gets no label, and the auto-merge run says why it
+  was held. The lists are under "Dependabot auto-merge" in
+  [the organization's blueprint](https://github.com/monte3l/.github/blob/main/blueprint/README.md#dependabot-auto-merge).
+- **So this skill is for the PRs left open**: a major update, an update to a
+  sensitive tool or folder, a PR with a failing check, and one the auto-merge
+  workflow held for another reason, for example because someone else pushed a
+  commit to it. A green patch or minor PR with auto-merge on needs nothing:
+  report it as merging by itself.
 - **A `/tools/ci` bump changes the Claude Code version CI validates against**
   (`claude plugin validate --strict .`). Even at patch/minor, tell the user to
-  read the Claude Code changelog before merging.
+  read the Claude Code changelog before approving it.
 - **A `github-actions` bump must keep the full commit SHA pin with its version
   comment** (`uses: owner/repo@<sha> # vX`). Check the diff; `workflow-lint`
   (actionlint + zizmor) is the backstop. A tag-only pin is a hold.
