@@ -56,7 +56,8 @@ credentials. The architecture is in [Architecture](architecture.md).
 4. **Contributor to `main`.** Pull requests are limited to collaborators, and the
    ruleset needs signed commits, one approval from someone other than the author
    and the required checks. The auto-merge App gives that approval for a patch or
-   minor Dependabot update.
+   minor Dependabot update, except one to a sensitive tool or folder, which waits
+   for an owner.
 5. **CI to credentials.** No workflow uses `pull_request_target`.
    `failure-notice.yml` is the one `workflow_run`: it has no checkout and no
    action, reads event data only through `env:`, and skips a run from a fork. A
@@ -76,7 +77,7 @@ credentials. The architecture is in [Architecture](architecture.md).
 | Fail-safe defaults | The skill is user-invoked only. `p4.mjs` is a dry run until `--live` and stops at the first error row | `scripts/doc-parity.mjs` checks `disable-model-invocation`. `tests/evals.test.mjs` |
 | Complete mediation | Every change goes through the `main` ruleset | The branch ruleset, with an empty bypass list |
 | Open design | Everything is public, and the script is short enough to read before installing | The README says so |
-| Separation of privilege | A merge needs an approval from someone other than the author, which the auto-merge App gives for a patch or minor Dependabot update, and a release needs the release workflow, and its tag points at a signed commit | Ruleset, `release.yml` |
+| Separation of privilege | A merge needs an approval from someone other than the author, which the auto-merge App gives for a patch or minor Dependabot update outside the sensitive tools and folders, and a release needs the release workflow, and its tag points at a signed commit | Ruleset, `release.yml` |
 | Least common mechanism | The plugin shares no state with other plugins | The manifest |
 | Psychological acceptability | The report labels each figure exact or estimated | The README and `.claude/rules/scripts.md` |
 

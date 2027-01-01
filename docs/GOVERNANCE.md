@@ -4,7 +4,8 @@
 that safe is process, not trust: every change, the maintainer's own included,
 goes through the same required checks, signed commits and a review by someone
 other than its author before it reaches `main`. For a patch or minor Dependabot
-update, the auto-merge App gives that review.
+update, the auto-merge App gives that review, unless it updates a sensitive tool
+or folder.
 
 The model is a single maintainer with final say, sometimes called a BDFL
 (Benevolent Dictator For Life). There is no committee and no vote. This page
@@ -22,8 +23,10 @@ to take a concern. It may tighten those rules but never loosens them.
   request. The `main` ruleset needs one approval from someone other than the
   author, plus the required checks, and the merge queue squashes the pull
   request into one commit. The auto-merge App gives that approval for a patch or
-  minor Dependabot update. The empty bypass list means nobody can skip any of
-  these.
+  minor Dependabot update. A major one waits for an owner, and so does any
+  update to a
+  [sensitive tool or folder](https://github.com/monte3l/.github/blob/main/blueprint/README.md#dependabot-auto-merge).
+  The empty bypass list means nobody can skip any of these.
 - **Changes to the contract** (the `measure.mjs` flags, exit codes and output
   fields, or the skill name, see
   [Versioning policy](../README.md#versioning-policy)) should be discussed in an
@@ -122,6 +125,7 @@ all 96, but an App pull request that enri3l approves for their own release has
 no second human reviewer in effect. Counting only the pull requests a second
 person approved, the share is 82 of 96 (85%), still above the 50% the criterion
 asks for. Since 2026-12-07 the auto-merge App approves patch and minor Dependabot
-updates, so one of those can merge with no human reviewer.
+updates, now except those to a sensitive tool or folder, so one that it approves
+can merge with no human reviewer.
 
 This is why the Silver badge, not Gold, is the target.
